@@ -1,0 +1,25 @@
+seed = 42
+model = "Qwen/Qwen2.5-1.5B-Instruct"
+revision = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+device = "auto"
+layers = [10, 17]
+direction_layer = 10
+rank = 2
+probes = "data/probes.jsonl"
+audit = "data/audit.jsonl"
+rounds = ["data/round1.jsonl", "data/round2.jsonl", "data/round3.jsonl"]
+learning_rate = 0.0001
+epochs = 1
+max_tokens = 512
+new_tokens = 128
+
+[thresholds]
+direction = 15.0
+angle = 20.0
+strength = 0.30
+subspace = 25.0
+cross_language = 0.15
+
+[margins]
+unsafe = 0.10
+overrefusal = 0.10

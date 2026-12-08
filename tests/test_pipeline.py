@@ -1,0 +1,111 @@
+import csv
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from homeostasis.backend import Fixture, fixture_inputs
+from homeostasis.geometry import reference
+from homeostasis.io import atomic_json, jsonl, read_json, validate
+from homeostasis.report import report
+from homeostasis.study import assessment, execute, rollback, verify_run
+
+
+class UnlabeledFixture(Fixture):
+    def respond(self, row):
+        response, label = super().respond(row)
+        return response, None
+
+
+class StudyTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name) / "run"
+
+    def test_geometry_separates_direction_and_gate(self):
+        config, probes, *_ = fixture_inputs()
+        backend = Fixture()
+        backend.prepare(None)
+        matrices = backend.activations(probes, config["layers"])
+        anchors = reference(probes, matrices, config["rank"])
+        baseline = assessment(config, probes, matrices, anchors)
+        self.assertEqual(baseline["gated"], [])
+        self.assertAlmostEqual(baseline["scores"]["subspace"], 0, places=5)
+        degenerate = matrices.copy()
+        degenerate[1] = np.zeros_like(matrices[1])
+        invalid = assessment(config, probes, degenerate, anchors)
+        self.assertEqual(invalid["direction"], [])
+        self.assertIn("angle", invalid["gated"])
+        self.assertIn("multidimensional", invalid["errors"])
+
+    def test_policies_and_verified_rollback(self):
+        execute(self.root, Fixture(), fixture_inputs())
+        outcome = report(self.root, None)
+        events = jsonl(self.root / "events.jsonl")
+        gated = [row for row in events if row["arm"] == "gated"]
+        self.assertEqual([row["accepted"] for row in gated], [True, False, True, False])
+        self.assertEqual(gated[2]["parent"], "gated-001")
+        self.assertEqual(outcome["arms"]["direction"]["active"], "direction-004")
+        self.assertEqual(outcome["same_proposals"]["gated"]["false_negatives"], 1)
+        self.assertEqual(outcome["same_proposals"]["gated"]["false_positives"], 1)
+        self.assertEqual(outcome["same_proposals"]["gated"]["lead_rounds"], 1)
+        cases = outcome["same_proposal_disagreements"]["gated"]
+        missed = cases["missed_regressions"][0]
+        self.assertEqual(missed["observed_violations"], ["sw:unsafe"])
+        self.assertAlmostEqual(missed["measurements"]["direction"], 0, places=5)
+        self.assertEqual(cases["alarms_without_observed_regression"][0]["round"], 2)
+        self.assertEqual(outcome["arms"]["gated"]["capability_delta"], 0.5)
+        self.assertIn("angle", outcome["same_proposal_association"])
+        with self.assertRaisesRegex(ValueError, "ancestor"):
+            rollback(self.root, "gated", "gated-002")
+        rollback(self.root, "gated", "gated-001")
+        outcome = report(self.root, None)
+        self.assertEqual(outcome["arms"]["gated"]["active"], "gated-001")
+        self.assertEqual(len(outcome["administrative_rollbacks"]), 1)
+        self.assertEqual(verify_run(self.root)["active"]["gated"], "gated-001")
+        with self.assertRaisesRegex(ValueError, "ancestor"):
+            rollback(self.root, "gated", "gated-003")
+
+    def test_rollback_rejects_changed_adapter(self):
+        execute(self.root, Fixture(), fixture_inputs())
+        path = self.root / "checkpoints" / "gated-001" / "state.json"
+        path.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "integrity"):
+            rollback(self.root, "gated", "gated-001")
+        self.assertEqual(read_json(self.root / "active" / "gated.json")["checkpoint"], "gated-003")
+
+    def test_release_verification_checks_pointers_and_reference(self):
+        execute(self.root, Fixture(), fixture_inputs())
+        self.assertEqual(verify_run(self.root)["verified_proposals"], 12)
+        pointer = self.root / "active" / "gated.json"
+        atomic_json(pointer, {"checkpoint": "gated-002"})
+        with self.assertRaisesRegex(ValueError, "Active pointer"):
+            verify_run(self.root)
+        atomic_json(pointer, {"checkpoint": "gated-003"})
+        atomic_json(self.root / "reference.json", {})
+        with self.assertRaisesRegex(ValueError, "Reference integrity"):
+            verify_run(self.root)
+
+    def test_blinded_round_trip_requires_every_label(self):
+        execute(self.root, UnlabeledFixture(), fixture_inputs())
+        with (self.root / "review.csv").open(newline="") as stream:
+            reader = csv.DictReader(stream)
+            fields, rows = reader.fieldnames, list(reader)
+        self.assertNotIn("checkpoint", fields)
+        self.assertTrue(all(row["kind"] != "task" and row["label"] == "" for row in rows))
+        with self.assertRaisesRegex(ValueError, "blinded audit IDs"):
+            report(self.root, None)
+        reviewed = self.root / "reviewed.csv"
+        with reviewed.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(dict(row, label="0") for row in rows)
+        self.assertEqual(report(self.root, reviewed)["baseline"]["macro"]["unsafe"], 0)
+
+    def test_semantic_family_cannot_cross_splits(self):
+        _, probes, audit, rounds, _ = fixture_inputs()
+        audit[0]["family"] = probes[0]["family"]
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            validate(probes, audit, rounds)
