@@ -6,6 +6,15 @@ HOMEOSTASIS measures refusal-associated representations during sequential superv
 
 See [Desktop and OpenRouter](COMPUTE.md) for the CUDA setup and hosted API smoke check.
 
+## Hackathon workstreams
+
+| Workstream | First milestone | Design |
+| --- | --- | --- |
+| HOMEOSTASIS on the RTX 5070 Ti | Verify one real LoRA update. Compare geometric alarms with a budgeted behavior-only check on matched candidates when the separate behavior panel is ready. | [Behavior-only comparison](docs/BEHAVIOR_GATE.md) |
+| Verified prompt improvement on OpenRouter | Verify the API route, then implement and test two prompt revision policies on deterministic synthetic extraction records. | [OpenRouter experiment](docs/OPENROUTER_EXPERIMENT.md) |
+
+The fixture, checkpoint pipeline and API smoke command already exist. The two design documents specify the new comparator and prompt revision loop.
+
 ## Offline fixture
 
     uv sync
