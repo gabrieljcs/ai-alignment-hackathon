@@ -72,9 +72,10 @@ lives in runs/.launcher/rtx. It installs the PyTorch CUDA 12.8 wheel from the
 PyTorch index, plus Transformers, PEFT, NumPy, and supporting packages.
 
 On Windows, open Ubuntu under WSL2 with the NVIDIA Windows driver configured.
-Run nvidia-smi from Ubuntu and confirm it sees the RTX. The hardware preflight
-actually runs a CUDA operation. For the RTX 5070 Ti, look for the card name,
-CUDA 12.8 in the PyTorch summary, and compute capability [12, 0].
+Run nvidia-smi from Ubuntu and confirm it sees the installed NVIDIA card. The
+hardware preflight runs a CUDA operation and prints the selected card name,
+PyTorch and CUDA versions, total VRAM, and compute capability. Use cuda:N in
+pilot.toml to select a CUDA device on a multi-card host.
 
     nvidia-smi
     python3 launch.py setup --rtx
@@ -87,10 +88,21 @@ configuration, and weights from Hugging Face. These live in the Hub cache
 (typically ~/.cache/huggingface/hub, subject to HF_HOME or HF_HUB_CACHE) and
 are reused across runs. Allow several GB for the runtime and model cache.
 
+Choose d to download the pinned model ahead of time. It uses pilot.toml if
+present, otherwise pilot.example.toml. It doesn't require training data, CUDA,
+or a GPU; only the lightweight Hub client is installed. The download view
+shows per-file speed when bytes are transferring and free disk space on the
+cache filesystem. An already cached file has no transfer rate.
+
+    python3 launch.py download
+    python3 launch.py download --config another-model.toml
+
 If the driver check fails, start with nvidia-smi and then check that you're in
 Ubuntu/WSL2 and using the CUDA wheel. If the model isn't accessible, check the
 ID, pinned revision, Hub access and disk space. For a fully cached model,
-HF_HUB_OFFLINE=1 prevents Hub requests. See COMPUTE.md for manual setup.
+HF_HUB_OFFLINE=1 prevents Hub requests during the pilot. The explicit download
+command needs Hub access to check the pinned file list. See COMPUTE.md for
+manual setup.
 """),
     "data": ("Prepare private pilot inputs", """\
 Menu option 2 creates pilot.toml for CUDA and a single training round, without
@@ -130,7 +142,15 @@ the model. Option 5 repeats that check, runs the pilot with the pinned model,
 and verifies the finished run. A single training round means one proposal
 per arm; it checks model loading, LoRA, activation capture, and verification.
 
+During the run, the dashboard labels training, activation capture, and audit
+inference, alongside disk space and sampled GPU temperature, used and total
+VRAM, and utilization. Those GPU readings cover the entire device, including
+other processes. Use m to monitor independently, and g to page through cards
+in the dashboard if needed. Unsupported driver metrics show N/A. nvidia-smi
+indices may differ from CUDA's logical indices under CUDA_VISIBLE_DEVICES.
+
     python3 launch.py pilot --output runs/rtx-pilot
+    python3 launch.py gpu --watch
     python3 launch.py verify runs/rtx-pilot
 
 The launcher chooses a fresh directory under runs/ if you omit --output.

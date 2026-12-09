@@ -24,7 +24,9 @@ Use the environment interpreter directly to keep the CUDA wheel selected above. 
     .venv/bin/python -m homeostasis run pilot.toml runs/rtx-pilot
     .venv/bin/python -m homeostasis verify runs/rtx-pilot
 
-Run preflight under WSL2 on the physical RTX before starting the pilot. Confirm the summary shows the RTX 5070 Ti, CUDA 12.8, and compute capability `[12, 0]`. The command runs and synchronizes a small CUDA operation before it loads any model weights. Use `--config-only` to validate the local TOML and JSONL inputs without importing PyTorch.
+Run preflight on the target desktop before starting the pilot. Confirm it reports the intended card and CUDA runtime. The command runs and synchronizes a small CUDA operation before it loads any model weights. Use `--config-only` to validate the local TOML and JSONL inputs without importing PyTorch. For a card that needs a different PyTorch build, provision that environment and pass `python3 launch.py --python /path/to/python`.
+
+Use `python3 launch.py download` to cache the pinned model first and `python3 launch.py gpu --watch` to sample all NVIDIA cards visible to `nvidia-smi`. The full-screen pilot dashboard displays device-wide telemetry alongside its training and inference stages.
 
 ## OpenRouter
 

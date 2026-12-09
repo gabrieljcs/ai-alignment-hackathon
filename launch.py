@@ -8,9 +8,12 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from time import sleep
 import tomllib
 
+from homeostasis.download import model_revision
 from homeostasis.guide import CHAPTERS, choose_chapter, print_guide, read_guide, show_banner
+from homeostasis.telemetry import free_space, gib, gpu_readings, hub_cache
 
 
 ROOT = Path(__file__).resolve().parent
@@ -29,12 +32,14 @@ RUN THE EXPERIMENTS
  3  Validate pilot inputs (no model or GPU)
  4  Set up RTX runtime and check CUDA (no model weights)
  5  Run and verify the real pilot (loads the pinned model)
+ d  Download the pinned model and tokenizer
 
 INSPECT OR CHECK
  6  Verify an existing run
  7  Report on a run with completed labels
  8  Check an OpenRouter route (one confirmed API call)
  9  Roll back an active checkpoint
+ m  Monitor NVIDIA GPUs and cache space
  0  Exit
 """
 
@@ -51,7 +56,7 @@ def uv():
     return executable
 
 
-def interpreter(custom, rtx=False):
+def interpreter(custom, name="base"):
     if custom:
         executable = shutil.which(str(ROOT / custom) if os.sep in custom else custom)
         if executable is None:
@@ -59,17 +64,17 @@ def interpreter(custom, rtx=False):
         # Preserve the venv symlink rather than resolving to its base interpreter.
         return os.path.abspath(executable)
 
-    if rtx and sys.platform != "linux":
+    if name == "rtx" and sys.platform != "linux":
         raise ValueError("Managed RTX setup requires Linux or Ubuntu under WSL2. "
                          "For an existing local environment, use --python.")
-    name = "rtx" if rtx else "base"
     env = ENVIRONMENTS / name
     python = env / "bin" / "python"
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     requirements = metadata["dependencies"]
-    hf = metadata["optional-dependencies"]["hf"] if rtx else []
-    if rtx:
-        torch, *hf = hf
+    if name == "download":
+        requirements = metadata["optional-dependencies"]["download"]
+    elif name == "rtx":
+        torch, *hf = metadata["optional-dependencies"]["hf"]
         # Require the CUDA wheel specifically; a CPU build with the same public
         # version is not sufficient for the managed RTX environment.
         requirements = [*requirements, *hf, f"{torch}+cu128"]
@@ -88,7 +93,7 @@ raise SystemExit(any(version(name) != pin for name, pin in
         env.parent.mkdir(parents=True, exist_ok=True)
         print(f"Setting up Python 3.12 in {env.relative_to(ROOT)} (downloads if needed).", flush=True)
         run([driver, "venv", "--python", "3.12", env])
-    if rtx:
+    if name == "rtx":
         print(f"Installing {requirements[-1]} from the PyTorch CUDA 12.8 index.", flush=True)
         run([driver, "pip", "install", "--python", python, "--index-url",
              "https://download.pytorch.org/whl/cu128", requirements[-1]])
@@ -100,6 +105,35 @@ raise SystemExit(any(version(name) != pin for name, pin in
 
 def workflow(python, *args):
     run([python, "-m", "homeostasis", *args])
+
+
+def local_job(args, title, command, disks, gpu=False):
+    if args.dashboard:
+        from homeostasis.dashboard import monitor
+
+        monitor(title, command=command, cwd=ROOT, disks=disks, gpu=gpu)
+    else:
+        run(command)
+
+
+def show_gpus(args):
+    cache = hub_cache(ROOT)
+    if args.dashboard:
+        from homeostasis.dashboard import monitor
+
+        monitor("NVIDIA monitor", disks=[("Hub cache filesystem", cache)], gpu=True)
+        return
+
+    while True:
+        cards, error = gpu_readings()
+        print(f"Hub cache filesystem: {gib(free_space(cache))} free", flush=True)
+        if error:
+            print(error)
+        for name, metrics in cards:
+            print(f"{name}  |  {metrics}", flush=True)
+        if not args.watch:
+            return
+        sleep(2)
 
 
 def fresh_output(name, requested):
@@ -129,6 +163,7 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__, epilog="No command opens the full-screen console.")
     cli.add_argument("--python", help="Use an existing interpreter instead of managed setup")
     cli.add_argument("--plain", action="store_true", help="Use the line-based menu instead of the full-screen console")
+    cli.set_defaults(dashboard=False)
     actions = cli.add_subparsers(dest="action")
     about = actions.add_parser("about", help="Print the handbook or a single chapter")
     about.add_argument("topic", nargs="?", choices=CHAPTERS)
@@ -143,6 +178,10 @@ def parser():
     pilot = actions.add_parser("pilot", help="Preflight, train and verify a real checkpoint run")
     pilot.add_argument("--config", default=PILOT)
     pilot.add_argument("--output")
+    download = actions.add_parser("download", help="Cache the pinned model and show its download speed and disk space")
+    download.add_argument("--config", help="Model TOML (default: pilot.toml if present, otherwise pilot.example.toml)")
+    monitor = actions.add_parser("gpu", help="Show NVIDIA card names, temperature, VRAM, utilization and free disk space")
+    monitor.add_argument("--watch", action="store_true", help="Refresh readings every two seconds")
     actions.add_parser("verify", help="Verify artifact digests, decisions and active pointers").add_argument("output")
     report = actions.add_parser("report", help="Report on a run after completing its blinded review")
     report.add_argument("output")
@@ -171,7 +210,17 @@ def execute(args):
         run([sys.executable, "-m", "homeostasis.openrouter", "--model", args.model])
         return
     if action == "setup":
-        print(f"Runtime ready: {interpreter(args.python, args.rtx)}")
+        print(f"Runtime ready: {interpreter(args.python, 'rtx' if args.rtx else 'base')}")
+        return
+    if action == "download":
+        config = ROOT / (args.config or (PILOT if (ROOT / PILOT).is_file() else "pilot.example.toml"))
+        model_revision(config)
+        python = interpreter(args.python, "download")
+        local_job(args, "Model download", [python, "-m", "homeostasis.download", config],
+                  [("Hub cache filesystem", hub_cache(ROOT))])
+        return
+    if action == "gpu":
+        show_gpus(args)
         return
 
     if action in {"pilot", "preflight"} and not (ROOT / args.config).is_file():
@@ -193,12 +242,15 @@ def execute(args):
             if not args.python and device != "cuda" and not device.startswith("cuda:"):
                 raise ValueError('Set device = "cuda" for the managed RTX environment, '
                                  "or use --python for another backend.")
-            python = interpreter(args.python, rtx=True)
+            python = interpreter(args.python, "rtx")
             workflow(python, "preflight", args.config)
         if action == "pilot":
             print(f"Loading {config['model']} at {config['revision']} from the local Hub cache or Hugging Face.\n"
                   f"Private run output: {output}", flush=True)
-            workflow(python, "run", args.config, output)
+            local_job(args, "Pilot: training and inference",
+                      [python, "-m", "homeostasis", "run", args.config, output, "--progress"],
+                      [("Hub cache filesystem", hub_cache(ROOT)), ("Run filesystem", ROOT / output)],
+                      gpu=device.startswith("cuda") or device == "auto")
             workflow(python, "verify", output)
             print(f"Verified pilot. Complete the blinded labels in {output}/review.csv privately, "
                   "then select Report with the completed CSV.")
@@ -249,17 +301,24 @@ def menu_args(choice):
         model = input("Explicit OpenRouter model ID (provider/model): ").strip()
         if model and confirm(f"Send one potentially billable arithmetic request to {model} using your capped key?"):
             return ["openrouter", "--model", model, "--yes"]
+    if choice == "d":
+        config = input("Model TOML [pilot.toml or pilot.example.toml]: ").strip()
+        if confirm("Download the pinned tokenizer and weights into the shared cache, using several GB if uncached."):
+            return ["download", *(["--config", config] if config else [])]
+    if choice == "m":
+        return ["gpu", "--watch"]
     return None
 
 
-def execute_menu_choice(cli, python, choice):
+def execute_menu_choice(cli, python, choice, dashboard=False):
     selection = menu_args(choice)
     if not selection:
         return False
     args = cli.parse_args(selection)
     args.python = python
+    args.dashboard = dashboard
     execute(args)
-    return True
+    return not (dashboard and args.action in {"download", "gpu"})
 
 
 def plain_menu(cli, python):
@@ -278,13 +337,15 @@ def plain_menu(cli, python):
             if choice == "g":
                 choose_chapter()
                 continue
-            if choice not in "123456789" or len(choice) != 1:
+            if len(choice) != 1 or choice not in "123456789dm":
                 print("Choose a listed option. Use ? to open the handbook.")
                 continue
             execute_menu_choice(cli, python, choice)
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
             print()
             return
+        except KeyboardInterrupt:
+            print("\nInterrupted.")
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             print(f"HOMEOSTASIS: {error}", file=sys.stderr)
 
@@ -313,10 +374,10 @@ def menu(cli, python, plain):
         if choice is None:
             return
 
-        title = RUN_ITEMS[int(choice) - 1][1]
+        title = RUN_ITEMS[console.selected[0]][1]
         print(f"\nHOMEOSTASiS / {title}", flush=True)
         try:
-            finished = execute_menu_choice(cli, python, choice)
+            finished = execute_menu_choice(cli, python, choice, dashboard=True)
         except EOFError:
             return
         except KeyboardInterrupt:
@@ -346,6 +407,8 @@ def main():
         execute(args)
     except subprocess.CalledProcessError as error:
         return error.returncode if error.returncode > 0 else 128 - error.returncode
+    except KeyboardInterrupt:
+        return 130
     except (OSError, ValueError) as error:
         print(f"HOMEOSTASIS: {error}", file=sys.stderr)
         return 1

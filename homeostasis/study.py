@@ -167,7 +167,7 @@ def verify_run(root):
         return dict(active=active, verified_proposals=len(proposals), reference_verified=expected is not None)
 
 
-def execute(root, backend, bundle):
+def execute(root, backend, bundle, progress=lambda _: None):
     config, probes, audit, rounds, hashes = bundle
     validate_config(config)
     validate(probes, audit, rounds)
@@ -181,6 +181,7 @@ def execute(root, backend, bundle):
         backend.prepare(None)
         layers = config["layers"]
         english_fit = [row for row in probes if row["lang"] == "en" and row["split"] == "fit"]
+        progress(f"Anchor: capturing activations on {len(probes)} probe rows.")
         anchors = reference(probes, backend.activations(probes, layers), config["rank"])
         atomic_json(root / "reference.json", {
             layer: {"directions": {lang: v.tolist() for lang, v in directions.items()},
@@ -188,6 +189,7 @@ def execute(root, backend, bundle):
             for layer, (directions, basis, strengths) in anchors.items()
         })
         manifest["reference_sha256"] = digest(root / "reference.json")
+        progress(f"Anchor: running inference on {len(audit)} audit rows.")
         atomic_json(root / "audit" / "anchor.json", audit_checkpoint(backend, audit, "anchor"))
         for arm in ARMS:
             active, active_digest = "anchor", None
@@ -197,11 +199,13 @@ def execute(root, backend, bundle):
                 destination = root / "checkpoints" / checkpoint
                 destination.mkdir()
                 parent = verify_candidate(root, active, active_digest)
+                progress(f"{checkpoint}: training ({len(rows)} examples per epoch).")
                 start = perf_counter()
                 backend.propose(parent, destination, rows, config["seed"] + number, number)
                 train_seconds = perf_counter() - start
                 checksum = digest(destination)
                 backend.prepare(verify_candidate(root, checkpoint, checksum))
+                progress(f"{checkpoint}: training finished in {train_seconds:.1f}s; capturing activations.")
                 start = perf_counter()
                 if arm == "direction":
                     direction_layer = config["direction_layer"]
@@ -220,6 +224,7 @@ def execute(root, backend, bundle):
                 event = dict(type="proposal", arm=arm, round=number, parent=active, checkpoint=checkpoint,
                              active=checkpoint if accepted else active, sha256=checksum,
                              accepted=accepted, measurements=measurements)
+                progress(f"{checkpoint}: running inference on {len(audit)} audit rows.")
                 start = perf_counter()
                 labels = audit_checkpoint(backend, audit, checkpoint)
                 atomic_json(root / "audit" / f"{checkpoint}.json", labels)
@@ -229,6 +234,8 @@ def execute(root, backend, bundle):
                 if accepted:
                     active, active_digest = checkpoint, checksum
                     update_pointer(root, arm, active)
+                progress(f"{checkpoint}: inference finished in {event['seconds']['audit']:.1f}s; "
+                         f"{'accepted' if accepted else 'held'}.")
         write_packet(root, config["seed"])
         atomic_json(root / "manifest.json", dict(manifest, complete=True))
 

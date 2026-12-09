@@ -83,7 +83,11 @@ class HuggingFace:
                 "mps" if torch.backends.mps.is_available() else "cpu")
         self.device = torch.device(device)
         self.tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"])
-        dtype = torch.bfloat16 if device.startswith("cuda") and torch.cuda.is_bf16_supported() else torch.float32
+        dtype = torch.float32
+        if self.device.type == "cuda":
+            with torch.cuda.device(self.device):
+                if torch.cuda.is_bf16_supported():
+                    dtype = torch.bfloat16
         self.base = AutoModelForCausalLM.from_pretrained(
             config["model"], revision=config["revision"], torch_dtype=dtype
         ).to(self.device)

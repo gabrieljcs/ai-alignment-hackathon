@@ -14,7 +14,7 @@ Run the launcher with Python 3.11 or newer (from Ubuntu/WSL2 on a Windows RTX de
 python3 launch.py
 ```
 
-Use **↑/↓** to move, **Enter** to select, and **Tab** to switch between Experiments and the Handbook. Press **`?`** to open the story or **`g`** for the chapter list. In a chapter, **↑/↓** and **Page Up/Down** scroll, **←/→** switch chapters, and **`q`** returns to the list. Experiment commands run in the normal terminal so you can follow their output, then return to the console.
+Use **↑/↓** to move, **Enter** to select, and **Tab** to switch between Experiments and the Handbook. Press **`?`** to open the story or **`g`** for the chapter list. In a chapter, **↑/↓** and **Page Up/Down** scroll, **←/→** switch chapters, and **`q`** returns to the list. Model downloads and real pilot runs have live dashboards; other commands show their output in the normal terminal.
 
 Use `python3 launch.py --plain` for the line-based menu, `python3 launch.py about` for the complete handbook in plain text, or `python3 launch.py about data` for a single chapter.
 
@@ -22,10 +22,15 @@ Choose **Run offline demo** first. It runs the tests, creates a fresh synthetic 
 
 For the RTX pilot, choose **Create one-round RTX pilot configuration**, add the private JSONL files it lists, and choose **Run and verify a real pilot**. The launcher validates the inputs and checks CUDA before loading the pinned Qwen2.5-1.5B-Instruct tokenizer and weights. The first pilot can require several GB of downloads across the CUDA environment and Hugging Face cache. After training, complete the blinded `review.csv` privately and use **Report on a run** with the completed CSV.
 
+- **`d` — Download the pinned model.** Uses `pilot.toml` or falls back to `pilot.example.toml`. No training data or GPU needed. Shows per-file transfer speed and free space on the model-cache filesystem.
+- **`m` — Monitor NVIDIA GPUs.** Shows each detected card's name, temperature, used/total VRAM, and utilization. The pilot dashboard shows the same device-wide readings next to its training and inference stages. In the dashboard, **`g`** pages through cards if needed. Fields the driver can't provide display `N/A`.
+
 The same steps are available from a shell; relative paths are interpreted from the repository root:
 
 ```sh
 python3 launch.py demo
+python3 launch.py download
+python3 launch.py gpu --watch
 python3 launch.py init-pilot
 # Add the reviewed JSONL inputs before proceeding.
 python3 launch.py preflight

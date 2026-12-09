@@ -17,6 +17,8 @@ RUN_ITEMS = (
     ("7", "Generate a report", "For a real pilot, supply the completed blinded-label CSV. Compare alarms on matched proposals and scores on the active trajectories."),
     ("8", "Check an OpenRouter route", "Send one fixed arithmetic prompt after confirmation. Needs a capped API key and a model ID. No pilot data is sent."),
     ("9", "Roll back an active checkpoint", "Restore an accepted ancestor within the same arm, or the anchor. Then verify the release log and active pointers."),
+    ("d", "Download the pinned model", "Prefetch the tokenizer and weights from your model TOML (or the example). The dashboard shows transfer speed and free space on the shared cache filesystem. No GPU or pilot data needed."),
+    ("m", "Monitor NVIDIA GPUs", "Watch temperature, used and total VRAM, and utilization for the actual detected NVIDIA cards. Free disk space is shown for the Hub cache."),
 )
 
 
@@ -53,9 +55,11 @@ class Console:
             if key == ord("g"):
                 self.tab, self.topic = 1, None
                 continue
-            if ord("1") <= key <= ord("9") and self.topic is None and self.tab == 0:
-                self.selected[0] = key - ord("1")
-                return chr(key)
+            if self.topic is None and self.tab == 0:
+                shortcuts = {ord(item[0]): index for index, item in enumerate(RUN_ITEMS)}
+                if key in shortcuts:
+                    self.selected[0] = shortcuts[key]
+                    return chr(key)
             if self.topic is not None:
                 if key in (curses.KEY_RIGHT, curses.KEY_LEFT):
                     next_topic = self.selected[1] + (1 if key == curses.KEY_RIGHT else -1)
@@ -129,9 +133,10 @@ class Console:
         if preview_below:
             height -= 3
         first = max(0, selected - height + 1)
-        for index, (_, title, _) in enumerate(items[first:first + height], first):
+        for index, (key, title, _) in enumerate(items[first:first + height], first):
             style = curses.A_REVERSE if index == selected else 0
-            label = f" {'>' if index == selected else ' '} {index + 1}. {title} "
+            marker = key if self.tab == 0 else index + 1
+            label = f" {'>' if index == selected else ' '} {marker}. {title} "
             write(start + index - first, label[:split - 3] if split else label, style)
         if split:
             write(start, "SELECTED ITEM", curses.A_BOLD, col=split)

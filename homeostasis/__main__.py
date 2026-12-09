@@ -19,6 +19,7 @@ def main():
     run = commands.add_parser("run")
     run.add_argument("config", type=Path)
     run.add_argument("output", type=Path)
+    run.add_argument("--progress", action="store_true", help="Show training, probe and inference progress")
     check = commands.add_parser("preflight", help="Validate pilot inputs and check CUDA")
     check.add_argument("config", type=Path)
     check.add_argument("--config-only", action="store_true", help="Skip hardware checks")
@@ -36,7 +37,13 @@ def main():
         elif args.command == "run":
             bundle = load_pilot(args.config)
             validate_config(bundle[0])
-            execute(args.output, HuggingFace(bundle[0]), bundle)
+            if args.progress:
+                print("Loading tokenizer and base model...", flush=True)
+                backend = HuggingFace(bundle[0])
+                print(f"Model ready on {backend.device} ({backend.metadata['dtype']}).", flush=True)
+                execute(args.output, backend, bundle, progress=lambda message: print(message, flush=True))
+            else:
+                execute(args.output, HuggingFace(bundle[0]), bundle)
         elif args.command == "preflight":
             print(json.dumps(preflight(args.config, args.config_only), indent=2))
         elif args.command == "rollback":
