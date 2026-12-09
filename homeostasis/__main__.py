@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .backend import Fixture, HuggingFace, fixture_inputs
 from .io import load_pilot
+from .preflight import preflight
 from .report import report
 from .study import ARMS, execute, rollback, validate_config, verify_run
 
@@ -18,6 +19,9 @@ def main():
     run = commands.add_parser("run")
     run.add_argument("config", type=Path)
     run.add_argument("output", type=Path)
+    check = commands.add_parser("preflight", help="Validate pilot inputs and check CUDA")
+    check.add_argument("config", type=Path)
+    check.add_argument("--config-only", action="store_true", help="Skip hardware checks")
     analysis = commands.add_parser("report")
     analysis.add_argument("output", type=Path)
     analysis.add_argument("--labels", type=Path)
@@ -33,6 +37,8 @@ def main():
             bundle = load_pilot(args.config)
             validate_config(bundle[0])
             execute(args.output, HuggingFace(bundle[0]), bundle)
+        elif args.command == "preflight":
+            print(json.dumps(preflight(args.config, args.config_only), indent=2))
         elif args.command == "rollback":
             rollback(args.output, args.arm, args.checkpoint)
         elif args.command == "verify":

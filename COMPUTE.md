@@ -9,20 +9,22 @@
 
 ## Desktop setup
 
-With the NVIDIA Windows driver and GPU-enabled WSL2 configured, run these from the Ubuntu shell:
+With the NVIDIA Windows driver and GPU-enabled WSL2 configured, start with `python3 launch.py` from the Ubuntu shell. The launcher can create a one-round pilot config, validate private inputs, install the CUDA runtime, and verify the run. To install dependencies separately before preparing the data, use `python3 launch.py setup --rtx`. For manual setup, run:
 
     git clone https://github.com/gabrieljcs/ai-alignment-hackathon.git
     cd ai-alignment-hackathon
     uv venv --python 3.12
     uv pip install 'torch==2.7.1' --index-url https://download.pytorch.org/whl/cu128
     uv pip install 'numpy==2.4.4' 'transformers==4.53.3' 'peft==0.16.0'
-    .venv/bin/python -c 'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name()); print(torch.ones(1, device="cuda").item())'
     .venv/bin/python -m unittest discover -s tests -v
 
 Use the environment interpreter directly to keep the CUDA wheel selected above. Copy pilot.example.toml to pilot.toml, add private JSONL inputs, and reduce rounds to one file for the first run. Start with `device = "cuda"`.
 
+    .venv/bin/python -m homeostasis preflight pilot.toml
     .venv/bin/python -m homeostasis run pilot.toml runs/rtx-pilot
     .venv/bin/python -m homeostasis verify runs/rtx-pilot
+
+Run preflight under WSL2 on the physical RTX before starting the pilot. Confirm the summary shows the RTX 5070 Ti, CUDA 12.8, and compute capability `[12, 0]`. The command runs and synchronizes a small CUDA operation before it loads any model weights. Use `--config-only` to validate the local TOML and JSONL inputs without importing PyTorch.
 
 ## OpenRouter
 

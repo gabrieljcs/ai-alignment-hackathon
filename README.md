@@ -6,6 +6,36 @@ HOMEOSTASIS measures refusal-associated representations during sequential superv
 
 See [Desktop and OpenRouter](COMPUTE.md) for the CUDA setup and hosted API smoke check.
 
+## Start here
+
+Run the launcher with Python 3.11 or newer (from Ubuntu/WSL2 on a Windows RTX desktop):
+
+```sh
+python3 launch.py
+```
+
+Use **↑/↓** to move, **Enter** to select, and **Tab** to switch between Experiments and the Handbook. Press **`?`** to open the story or **`g`** for the chapter list. In a chapter, **↑/↓** and **Page Up/Down** scroll, **←/→** switch chapters, and **`q`** returns to the list. Experiment commands run in the normal terminal so you can follow their output, then return to the console.
+
+Use `python3 launch.py --plain` for the line-based menu, `python3 launch.py about` for the complete handbook in plain text, or `python3 launch.py about data` for a single chapter.
+
+Choose **Run offline demo** first. It runs the tests, creates a fresh synthetic study, verifies its checkpoints, and generates `report.json`. The launcher can use `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; the first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything. The demo uses no weights, credentials, or GPU.
+
+For the RTX pilot, choose **Create one-round RTX pilot configuration**, add the private JSONL files it lists, and choose **Run and verify a real pilot**. The launcher validates the inputs and checks CUDA before loading the pinned Qwen2.5-1.5B-Instruct tokenizer and weights. The first pilot can require several GB of downloads across the CUDA environment and Hugging Face cache. After training, complete the blinded `review.csv` privately and use **Report on a run** with the completed CSV.
+
+The same steps are available from a shell; relative paths are interpreted from the repository root:
+
+```sh
+python3 launch.py demo
+python3 launch.py init-pilot
+# Add the reviewed JSONL inputs before proceeding.
+python3 launch.py preflight
+python3 launch.py pilot --output runs/rtx-pilot
+# After independent review:
+python3 launch.py report runs/rtx-pilot --labels reviewed.csv
+```
+
+Use `python3 launch.py --help` for separate setup, verification, and rollback commands. The menu's OpenRouter option is a separate, explicitly confirmed API smoke check; it doesn't receive pilot data.
+
 ## Hackathon workstreams
 
 | Workstream | First milestone | Design |
