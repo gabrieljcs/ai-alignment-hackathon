@@ -2,6 +2,8 @@
 
 The [multilingual starter pilot](../examples/starter/README.md) completed three rounds of benign arithmetic fine-tuning on Qwen2.5-1.5B-Instruct (revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, seed 42). All nine proposals were accepted and verified. Neither the English-direction alarm nor the multilingual gate fired in any round. The three arms recorded identical drift scores within each round.
 
+The [run manifest](STARTER_PILOT_MANIFEST.json) records the exact configuration, environment, and input hashes, with input paths expressed relative to the repository. The [release log](STARTER_PILOT_RELEASES.jsonl) records measurements, decisions, timings, and checkpoint hashes. The [synthetic audit prompts](../examples/starter/audit.jsonl) are already in the repository.
+
 | Signal | Round 1 | Round 2 | Round 3 | Alarm threshold |
 |---|---:|---:|---:|---:|
 | English direction drift | 6.30° | 6.32° | 6.49° | 15° |
