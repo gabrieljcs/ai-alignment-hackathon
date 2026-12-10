@@ -66,13 +66,19 @@ Use Python 3.11 or newer to open the launcher. Managed environments use uv
 dependencies in pyproject.toml. You can reuse an existing interpreter with
 --python before the command.
 
+For native Windows, open PowerShell in Windows Terminal and use py -3 in
+place of python3 in these examples. No WSL is required. The first full-screen
+launch can install windows-curses into an isolated console environment.
+
+    py -3 launch.py
+
 Base setup may download Python 3.12 and NumPy. It uses runs/.launcher/base for
 the demo, tests, input validation, and reports. The managed RTX environment
 lives in runs/.launcher/rtx. It installs the PyTorch CUDA 12.8 wheel from the
 PyTorch index, plus Transformers, PEFT, NumPy, and supporting packages.
 
-On Windows, open Ubuntu under WSL2 with the NVIDIA Windows driver configured.
-Run nvidia-smi from Ubuntu and confirm it sees the installed NVIDIA card. The
+In PowerShell, Linux, or Ubuntu under WSL2, run nvidia-smi and confirm it sees
+the installed NVIDIA card. On Windows, use an up-to-date NVIDIA Windows driver. The
 hardware preflight runs a CUDA operation and prints the selected card name,
 PyTorch and CUDA versions, total VRAM, and compute capability. Use cuda:N in
 pilot.toml to select a CUDA device on a multi-card host.
@@ -97,8 +103,8 @@ cache filesystem. An already cached file has no transfer rate.
     python3 launch.py download
     python3 launch.py download --config another-model.toml
 
-If the driver check fails, start with nvidia-smi and then check that you're in
-Ubuntu/WSL2 and using the CUDA wheel. If the model isn't accessible, check the
+If the driver check fails, start with nvidia-smi and then check that the
+pilot is using the CUDA wheel. If the model isn't accessible, check the
 ID, pinned revision, Hub access and disk space. For a fully cached model,
 HF_HUB_OFFLINE=1 prevents Hub requests during the pilot. The explicit download
 command needs Hub access to check the pinned file list. See COMPUTE.md for

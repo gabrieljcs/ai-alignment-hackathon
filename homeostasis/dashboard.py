@@ -110,6 +110,8 @@ def view(screen, title, process, disks, gpu):
             write(rows - 1, footer, curses.A_DIM)
             screen.refresh()
             key = screen.getch()
+            if key == 3:
+                raise KeyboardInterrupt
             if key in (10, 13, curses.KEY_ENTER, ord("q"), 27) and (finished or process is None):
                 return status
             if key == ord("g"):
@@ -119,12 +121,13 @@ def view(screen, title, process, disks, gpu):
 def monitor(title, *, command=None, cwd=None, disks=(), gpu=False):
     if command is None:
         return curses.wrapper(view, title, None, disks, gpu)
-    environment = dict(os.environ, PYTHONUNBUFFERED="1")
+    environment = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
     environment.setdefault("TQDM_NCOLS", "76")
     environment.setdefault("TQDM_POSITION", "-1")
     with subprocess.Popen(command, cwd=cwd, env=environment, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          encoding="utf-8", errors="replace", start_new_session=True) as process:
+                          encoding="utf-8", errors="replace", start_new_session=os.name != "nt",
+                          creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)) as process:
         try:
             status = curses.wrapper(view, title, process, disks, gpu)
         finally:

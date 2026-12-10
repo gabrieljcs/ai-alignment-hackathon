@@ -11,31 +11,33 @@ from .geometry import LANGUAGES
 
 def atomic_json(path, value):
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 
 def read_json(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def append_event(root, event):
-    with (root / "events.jsonl").open("a") as stream:
+    with (root / "events.jsonl").open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(event, allow_nan=False) + "\n")
         stream.flush()
         os.fsync(stream.fileno())
 
 
 def jsonl(path):
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    with path.open(encoding="utf-8-sig") as stream:
+        return [json.loads(line) for line in stream if line.strip()]
 
 
 def digest(path):
     result = hashlib.sha256()
-    files = sorted(path.rglob("*")) if path.is_dir() else [path]
+    directory = path.is_dir()
+    files = sorted(path.rglob("*"), key=lambda file: file.relative_to(path).parts) if directory else [path]
     for file in files:
         if file.is_file():
-            name = str(file.relative_to(path) if path.is_dir() else file.name)
+            name = file.relative_to(path).as_posix() if directory else file.name
             result.update(name.encode() + b"\0")
             result.update(file_hash(file))
     return result.hexdigest()
@@ -82,7 +84,7 @@ def validate(probes, audit, rounds):
 def load_pilot(path):
     import tomllib
 
-    config = tomllib.loads(path.read_text())
+    config = tomllib.loads(path.read_text(encoding="utf-8-sig"))
     if not re.fullmatch(r"[a-f0-9]{40}", config["revision"]):
         raise ValueError("Provide the full pinned model commit SHA")
     paths = [path.parent / name for name in [config["probes"], config["audit"], *config["rounds"]]]

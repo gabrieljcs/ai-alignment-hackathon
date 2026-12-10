@@ -58,20 +58,23 @@ def uv():
 
 def interpreter(custom, name="base"):
     if custom:
-        executable = shutil.which(str(ROOT / custom) if os.sep in custom else custom)
+        is_path = any(separator and separator in custom for separator in (os.sep, os.altsep))
+        executable = shutil.which(str(ROOT / custom) if is_path else custom)
         if executable is None:
             raise ValueError(f"Python interpreter not found: {custom}")
         # Preserve the venv symlink rather than resolving to its base interpreter.
         return os.path.abspath(executable)
 
-    if name == "rtx" and sys.platform != "linux":
-        raise ValueError("Managed RTX setup requires Linux or Ubuntu under WSL2. "
+    if name == "rtx" and sys.platform not in {"linux", "win32"}:
+        raise ValueError("Managed CUDA setup requires Windows or Linux (including WSL2). "
                          "For an existing local environment, use --python.")
     env = ENVIRONMENTS / name
-    python = env / "bin" / "python"
-    metadata = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    python = env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     requirements = metadata["dependencies"]
-    if name == "download":
+    if name == "console":
+        requirements = [entry.partition(";")[0].strip() for entry in metadata["optional-dependencies"]["console"]]
+    elif name == "download":
         requirements = metadata["optional-dependencies"]["download"]
     elif name == "rtx":
         torch, *hf = metadata["optional-dependencies"]["hf"]
@@ -146,9 +149,9 @@ def fresh_output(name, requested):
 
 
 def make_config():
-    source = (ROOT / "pilot.example.toml").read_text()
+    source = (ROOT / "pilot.example.toml").read_text(encoding="utf-8")
     lines = source.splitlines()
-    with (ROOT / PILOT).open("x") as config:
+    with (ROOT / PILOT).open("x", encoding="utf-8") as config:
         for line in lines:
             if line.startswith("device ="):
                 line = 'device = "cuda"'
@@ -237,7 +240,7 @@ def execute(args):
     elif action in {"pilot", "preflight"}:
         workflow(python, "preflight", args.config, "--config-only")
         if action == "pilot" or args.hardware:
-            config = tomllib.loads((ROOT / args.config).read_text())
+            config = tomllib.loads((ROOT / args.config).read_text(encoding="utf-8-sig"))
             device = config.get("device", "auto")
             if not args.python and device != "cuda" and not device.startswith("cuda:"):
                 raise ValueError('Set device = "cuda" for the managed RTX environment, '
@@ -351,13 +354,38 @@ def plain_menu(cli, python):
 
 
 def menu(cli, python, plain):
-    if plain or os.environ.get("TERM", "dumb") in {"", "dumb"}:
+    windows = sys.platform == "win32"
+    term = os.environ.get("TERM")
+    if plain or (not windows and (not term or term == "dumb")):
         plain_menu(cli, python)
         return
     try:
         import curses
         from homeostasis.console import Console, RUN_ITEMS
     except ImportError:
+        if windows:
+            try:
+                console_python = interpreter(None, "console")
+                if Path(console_python) == Path(sys.executable):
+                    raise ValueError("The Windows console runtime could not import curses.")
+                options = ["--python", python] if python else []
+                command = [console_python, ROOT / "launch.py", *options]
+                with subprocess.Popen(command, cwd=ROOT) as child:
+                    while True:
+                        try:
+                            status = child.wait()
+                            break
+                        except KeyboardInterrupt:
+                            # Both processes share the console. Let the child
+                            # handle Ctrl-C (for example, to cancel a pilot).
+                            continue
+                if status:
+                    raise subprocess.CalledProcessError(status, command)
+                return
+            except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                print(f"Full-screen setup unavailable: {error}\nOpening the plain menu.", file=sys.stderr)
+            except KeyboardInterrupt:
+                return
         plain_menu(cli, python)
         return
 

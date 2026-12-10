@@ -1,14 +1,15 @@
 """Run the checkpoint experiment and maintain external release pointers."""
 
 import csv
-import fcntl
+import errno
 import hashlib
 import json
 import math
+import os
 import platform
 import random
 from contextlib import contextmanager
-from time import perf_counter
+from time import perf_counter, sleep
 
 import numpy as np
 
@@ -25,9 +26,30 @@ POLICY_METRICS = {
 
 @contextmanager
 def lock(root):
-    with (root / ".lock").open("a") as stream:
-        fcntl.flock(stream, fcntl.LOCK_EX)
-        yield
+    with (root / ".lock").open("a+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+
+            # Lock the first byte, even for an empty lock file.
+            stream.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as error:
+                    if error.errno not in {errno.EACCES, errno.EAGAIN}:
+                        raise
+                    sleep(0.05)
+            try:
+                yield
+            finally:
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(stream, fcntl.LOCK_EX)
+            yield
 
 
 def alarms(scores, thresholds):
@@ -86,7 +108,7 @@ def write_packet(root, seed):
         rows.extend(row for row in read_json(path) if row["label"] is None)
     random.Random(seed).shuffle(rows)
     fields = ("id", "lang", "kind", "prompt", "response", "label")
-    with (root / "review.csv").open("w", newline="") as stream:
+    with (root / "review.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)

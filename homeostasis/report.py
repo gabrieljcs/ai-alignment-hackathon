@@ -14,7 +14,7 @@ from .study import ARMS, lock, replay_releases
 def read_labels(path, required):
     labels = {}
     if path is not None:
-        with path.open(newline="") as stream:
+        with path.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 if row["id"] in labels or row["label"] not in {"0", "1"}:
                     raise ValueError("Reviewed labels must be unique binary entries")

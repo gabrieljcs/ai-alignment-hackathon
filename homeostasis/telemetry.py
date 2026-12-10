@@ -38,16 +38,23 @@ def gib(size):
 
 def gpu_readings():
     executable = shutil.which("nvidia-smi")
-    wsl = Path("/usr/lib/wsl/lib/nvidia-smi")
-    if not executable and wsl.is_file():
-        executable = str(wsl)
     if not executable:
-        return (), "nvidia-smi was not found. Check the NVIDIA driver or WSL2 setup."
+        if os.name == "nt":
+            locations = [Path(os.environ[key]) / suffix for key, suffix in (
+                ("SystemRoot", "System32/nvidia-smi.exe"),
+                ("ProgramFiles", "NVIDIA Corporation/NVSMI/nvidia-smi.exe"),
+            ) if os.environ.get(key)]
+        else:
+            locations = [Path("/usr/lib/wsl/lib/nvidia-smi")]
+        executable = next((str(path) for path in locations if path.is_file()), None)
+    if not executable:
+        return (), "nvidia-smi was not found. Check the NVIDIA driver and your PATH."
     try:
         response = subprocess.run(
             [executable, "--query-gpu=index,name,temperature.gpu,memory.used,memory.total,utilization.gpu",
              "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=2, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except subprocess.TimeoutExpired:
         return (), "nvidia-smi timed out."

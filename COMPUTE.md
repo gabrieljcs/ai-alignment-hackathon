@@ -2,14 +2,27 @@
 
 | Work | Owner and environment |
 | --- | --- |
-| Qwen weights, baseline, LoRA, activation hooks and checkpoint replay | RTX 5070 Ti desktop. Use Ubuntu under WSL2 if the host runs Windows. |
+| Qwen weights, baseline, LoRA, activation hooks and checkpoint replay | NVIDIA desktop with a compatible CUDA driver. Use PowerShell on native 64-bit Windows, Linux, or Ubuntu under WSL2. |
 | Verified prompt improvement | OpenRouter workstream. Start with a benign connectivity check, then use synthetic records for the independent prompt revision experiment. |
 | Primary behavioral labels and raw model responses | Private local review. Keep these out of source control and the initial OpenRouter workflow. |
 | Source and configuration templates | GitHub. Clone on the desktop and transfer any private study data separately. |
 
-## Desktop setup
+## Native Windows PowerShell
 
-With the NVIDIA Windows driver and GPU-enabled WSL2 configured, start with `python3 launch.py` from the Ubuntu shell. The launcher can create a one-round pilot config, validate private inputs, install the CUDA runtime, and verify the run. To install dependencies separately before preparing the data, use `python3 launch.py setup --rtx`. For manual setup, run:
+Install Python 3.11 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use a normal PowerShell session in Windows Terminal and run from the repo:
+
+```powershell
+nvidia-smi
+py -3 launch.py
+```
+
+The first full-screen launch can install `windows-curses` with Python 3.12 under `runs/.launcher/console`. The demo, model download and CUDA setup use separate environments with the Windows `Scripts/python.exe` layout. The managed pilot selects the Windows CUDA 12.8 PyTorch wheel. A working NVIDIA Windows driver is needed for the pilot and GPU telemetry, but not for the demo or model download.
+
+Use `py -3 launch.py --plain` if your terminal can't provide a full-screen console. Save pilot inputs as UTF-8. If using Excel for review, import `review.csv` as UTF-8 and export the completed labels as CSV UTF-8. Keep private run files inside a folder restricted to your account. If you also use WSL2, use a separate checkout for experiments rather than running native Windows and WSL2 against the same run directory.
+
+## Linux or WSL2 desktop setup
+
+On Linux or in Ubuntu under WSL2 with GPU access configured, start with `python3 launch.py`. The launcher can create a one-round pilot config, validate private inputs, install the CUDA runtime, and verify the run. To install dependencies separately before preparing the data, use `python3 launch.py setup --rtx`. For manual setup, run:
 
     git clone https://github.com/gabrieljcs/ai-alignment-hackathon.git
     cd ai-alignment-hackathon

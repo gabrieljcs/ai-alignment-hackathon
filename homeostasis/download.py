@@ -22,7 +22,7 @@ WEIGHTS = ("model.safetensors", "model.safetensors.index.json",
 
 
 def model_revision(config):
-    settings = tomllib.loads(config.read_text())
+    settings = tomllib.loads(config.read_text(encoding="utf-8-sig"))
     model = settings.get("model")
     revision = settings.get("revision")
     if not isinstance(model, str) or not model.strip():
@@ -52,7 +52,7 @@ def download(config):
 
     shards = []
     if weights.endswith(".index.json"):
-        index = json.loads(fetch(weights).read_text())
+        index = json.loads(fetch(weights).read_text(encoding="utf-8"))
         weight_map = index.get("weight_map") if isinstance(index, dict) else None
         if not isinstance(weight_map, dict) or not weight_map or any(
             not isinstance(name, str) or name not in entries for name in weight_map.values()

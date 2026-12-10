@@ -11,7 +11,7 @@ RUN_ITEMS = (
     ("1", "Run offline demo", "Start here. Run tests, then simulate four rounds in each arm, verify 12 proposals, and generate a report. No models or API calls. First setup may download Python and NumPy."),
     ("2", "Create RTX pilot configuration", "Create pilot.toml for CUDA and one training round. It lists the private JSONL files you need to prepare. See the Data chapter."),
     ("3", "Validate pilot inputs", "Check the pinned model, TOML, and split coverage in your JSONL. No GPU or model download is required."),
-    ("4", "Set up RTX runtime and check CUDA", "Install the managed CUDA environment if needed, then run a small CUDA operation. Requires Linux or WSL2 and a working NVIDIA driver. No model weights."),
+    ("4", "Set up RTX runtime and check CUDA", "Install the managed CUDA environment if needed, then run a small CUDA operation. Supports Windows and Linux, including WSL2, with a working NVIDIA driver. No model weights."),
     ("5", "Run and verify the real pilot", "Validate inputs, check CUDA, then load the pinned model from the Hub cache or download it. Train and verify all three arms, then finish the blinded review privately."),
     ("6", "Verify an existing run", "Replay release decisions and verify checkpoint and reference digests and active pointers."),
     ("7", "Generate a report", "For a real pilot, supply the completed blinded-label CSV. Compare alarms on matched proposals and scores on the active trajectories."),
@@ -44,6 +44,8 @@ class Console:
         while True:
             items, page_size, last_offset = self.draw(screen)
             key = screen.getch()
+            if key == 3:
+                return None
             if key in (ord("q"), 27, ord("0")):
                 if self.topic is None or key == ord("0"):
                     return None
@@ -78,14 +80,16 @@ class Console:
                 self.selected[self.tab] = move(self.selected[self.tab], key, page_size, len(items) - 1)
 
     def draw(self, screen):
-        # On some terminals the window changes before curses updates stdscr.
-        try:
-            width, height = os.get_terminal_size()
-        except OSError:
-            pass
-        else:
-            if width and height and curses.is_term_resized(height, width):
-                curses.resizeterm(height, width)
+        # windows-curses synchronizes the window when getch returns KEY_RESIZE.
+        # On some Unix terminals the window changes before ncurses updates stdscr.
+        if os.name != "nt":
+            try:
+                width, height = os.get_terminal_size()
+            except OSError:
+                pass
+            else:
+                if width and height and curses.is_term_resized(height, width):
+                    curses.resizeterm(height, width)
         rows, columns = screen.getmaxyx()
         screen.erase()
 

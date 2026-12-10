@@ -8,7 +8,13 @@ See [Desktop and OpenRouter](COMPUTE.md) for the CUDA setup and hosted API smoke
 
 ## Start here
 
-Run the launcher with Python 3.11 or newer (from Ubuntu/WSL2 on a Windows RTX desktop):
+Run the launcher with Python 3.11 or newer. From Windows PowerShell, no WSL required:
+
+```powershell
+py -3 launch.py
+```
+
+On first launch, `uv` can install `windows-curses` in an isolated console environment. On macOS, Linux, or Ubuntu under WSL2:
 
 ```sh
 python3 launch.py
@@ -20,12 +26,12 @@ Use `python3 launch.py --plain` for the line-based menu, `python3 launch.py abou
 
 Choose **Run offline demo** first. It runs the tests, creates a fresh synthetic study, verifies its checkpoints, and generates `report.json`. The launcher can use `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; the first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything. The demo uses no weights, credentials, or GPU.
 
-For the RTX pilot, choose **Create one-round RTX pilot configuration**, add the private JSONL files it lists, and choose **Run and verify a real pilot**. The launcher validates the inputs and checks CUDA before loading the pinned Qwen2.5-1.5B-Instruct tokenizer and weights. The first pilot can require several GB of downloads across the CUDA environment and Hugging Face cache. After training, complete the blinded `review.csv` privately and use **Report on a run** with the completed CSV.
+For the RTX pilot on 64-bit Windows or Linux, choose **Create one-round RTX pilot configuration**, add the private JSONL files it lists, and choose **Run and verify a real pilot**. The launcher validates the inputs and checks CUDA before loading the pinned Qwen2.5-1.5B-Instruct tokenizer and weights. The first pilot can require several GB of downloads across the CUDA environment and Hugging Face cache. After training, complete the blinded `review.csv` privately and use **Report on a run** with the completed CSV.
 
 - **`d` — Download the pinned model.** Uses `pilot.toml` or falls back to `pilot.example.toml`. No training data or GPU needed. Shows per-file transfer speed and free space on the model-cache filesystem.
 - **`m` — Monitor NVIDIA GPUs.** Shows each detected card's name, temperature, used/total VRAM, and utilization. The pilot dashboard shows the same device-wide readings next to its training and inference stages. In the dashboard, **`g`** pages through cards if needed. Fields the driver can't provide display `N/A`.
 
-The same steps are available from a shell; relative paths are interpreted from the repository root:
+The same steps are available from a shell. In PowerShell, replace `python3` with `py -3`. Relative paths are interpreted from the repository root:
 
 ```sh
 python3 launch.py demo
