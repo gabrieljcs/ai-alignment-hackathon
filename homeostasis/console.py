@@ -8,6 +8,7 @@ from .guide import BANNER, CHAPTERS, chapter_lines
 
 
 RUN_ITEMS = (
+    ("h", "Start the guided expanded experiment", "Follow the story from input preparation to two training checkpoints, verification, independent judging, and the final comparison."),
     ("1", "Watch the synthetic demo", "Start here. Watch three release policies respond to the same update schedule. The chart uses invented vectors and audit labels. No model or GPU needed; first setup may install Python and NumPy."),
     ("w", "Open the browser presentation", "The project story, progress, references, and a live chart of your local runs. Opens in your browser and stays on localhost. Ctrl-C stops the server."),
     ("b", "Run the bundled pilot and judge", "Use the included multilingual inputs for three benign training rounds on CUDA, then run the local judge and write an exploratory report."),
@@ -15,6 +16,7 @@ RUN_ITEMS = (
     ("3", "Validate pilot inputs", "Check the pinned model, TOML, and split coverage in your JSONL. No GPU or model download is required."),
     ("s", "Prepare the synthetic smoke kit", "Create and validate benign examples without touching pilot.toml or your reviewed data. Use the separate config to check model loading, training, and inference."),
     ("x", "Download benchmark datasets", "Download the pinned XSTest and Belebele subsets for the held-out audit. No GPU or model weights needed. Choose 'benchmark' in step 3 or 5 afterward."),
+    ("e", "Prepare the 100/500-example pilot", "Build a larger benign arithmetic schedule, a held-out multiplication test, and a separate behavior panel. Choose 'expanded' in step 3 or 5."),
     ("4", "Check CUDA", "Check the selected GPU and run a tiny CUDA operation. No model weights or input data. Installs the managed CUDA runtime if needed."),
     ("5", "Run the model pilot and judge", "Train and verify the pilot, then run the local judge and write an exploratory report. The judge does not feed the release gate."),
     ("6", "Verify an existing run", "Replay release decisions and verify checkpoint and reference digests and active pointers."),

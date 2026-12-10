@@ -1,6 +1,6 @@
 """Validate a pilot before loading model weights or writing artifacts."""
 
-from .io import load_pilot
+from .io import load_behavior_gate, load_pilot
 from .smoke_inputs import SMOKE_PURPOSE
 from .study import validate_config
 from .telemetry import is_cuda_device
@@ -46,7 +46,7 @@ def check_cuda(device):
 
 
 def preflight(path, config_only):
-    config, probes, audit, rounds, _ = load_pilot(path)
+    config, probes, audit, rounds, hashes = load_pilot(path)
     validate_config(config)
     model = config["model"]
     if not isinstance(model, str) or not model.strip():
@@ -66,6 +66,9 @@ def preflight(path, config_only):
     }
     if config.get("purpose") == SMOKE_PURPOSE:
         summary["purpose"] = SMOKE_PURPOSE
+    gate = load_behavior_gate(path, config, hashes)
+    if gate is not None:
+        summary["rows"]["behavior_gate"] = len(gate)
     if not config_only and (device == "auto" or cuda_requested):
         cuda = check_cuda(device)
         if cuda is not None:

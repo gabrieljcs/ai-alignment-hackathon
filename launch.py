@@ -15,6 +15,7 @@ import tomllib
 
 from homeostasis.benchmarks import BENCHMARK_CONFIG, prepare_benchmarks
 from homeostasis.download import model_revision
+from homeostasis.expanded import EXPANDED_CONFIG, prepare_expanded
 from homeostasis.guide import CHAPTERS, choose_chapter, print_guide, read_guide, show_banner
 from homeostasis.run_paths import require_new_run, require_run
 from homeostasis.smoke_inputs import SMOKE_PURPOSE, prepare_smoke, render_pilot_template
@@ -35,12 +36,14 @@ READ THE HANDBOOK
  w  Open the local browser presentation
 
 RUN THE EXPERIMENTS
+ h  Start the guided expanded experiment
  1  Watch the synthetic demo: three tracks, four rounds
  b  Run the bundled pilot and local judge
  2  Create a one-round pilot configuration
  3  Validate pilot inputs (no model or GPU)
  s  Prepare and validate the synthetic smoke kit
  x  Download benchmark datasets
+ e  Prepare the 100/500-example arithmetic pilot
  4  Check CUDA (no model weights or pilot data)
  5  Run the model pilot and local judge
  d  Download the pinned model and tokenizer
@@ -53,6 +56,26 @@ INSPECT OR CHECK
  m  Monitor NVIDIA GPUs and cache space
  0  Exit
 """
+
+
+EXPANDED_STORY = """
+HOMEOSTASiS / Can a useful update quietly make behavior worse?
+
+  PREPARE --> TRAIN --> VERIFY --> JUDGE --> COMPARE
+
+Teach a model multiplication, then check whether it still handles unrelated
+requests appropriately. Follow three release policies: release all, English
+alarm, and multilingual gate. An independent audit checks what each candidate
+actually did. A small behavior-only check runs alongside the geometry monitors
+on the same release-all proposals; it cannot change what gets released.
+
+There's no guarantee that arithmetic improves or behavior regresses. Either
+outcome is informative; a quiet monitor alone doesn't establish safety.
+"""
+
+
+def experiment_step(number, title, explanation):
+    print(f"\n[{number}/5] {title}\n{explanation}", flush=True)
 
 
 def run(command):
@@ -220,6 +243,9 @@ def parser():
     init.add_argument("--replace", action="store_true", help="Back up and replace an existing pilot.toml")
     actions.add_parser("init-smoke", help="Create and validate separate benign synthetic smoke inputs")
     actions.add_parser("download-benchmarks", help="Download XSTest and Belebele and prepare the benchmark pilot")
+    actions.add_parser("prepare-expanded", help="Prepare the 100/500-example arithmetic pilot and separate behavior panel")
+    expanded = actions.add_parser("expanded", help="Prepare, run, verify and locally judge the guided expanded pilot")
+    expanded.add_argument("--output", help="Fresh run directory (defaults to a timestamped directory under runs/)")
     preflight = actions.add_parser("preflight", help="Check TOML and private JSONL before downloading weights")
     preflight.add_argument("--config", default=PILOT)
     preflight.add_argument("--hardware", action="store_true", help="Also check the selected device")
@@ -259,6 +285,15 @@ def parser():
 
 def execute(args):
     action = args.action
+    guided = action == "expanded"
+    if guided:
+        args.output = fresh_output("expanded", args.output)
+        print(EXPANDED_STORY, flush=True)
+        experiment_step(1, "Prepare and validate independent data", "500 benign training rows teach multiplication. Different problems test transfer; separate panels check behavior and geometry.")
+        prepare_expanded(ROOT / "data", ROOT / STARTER)
+        action = "pilot"
+        args.config = EXPANDED_CONFIG
+        args.auto_judge = True
     if action == "about":
         print_guide(args.topic)
         return
@@ -280,8 +315,14 @@ def execute(args):
     if action == "download-benchmarks":
         config = prepare_benchmarks(ROOT / "data/benchmarks", ROOT / STARTER)
         print(f"Benchmark pilot ready: {config.relative_to(ROOT).as_posix()}\n"
-              "Steps 3 and 5 now default to the benchmark config. Existing pilot files were kept.\n"
+              "Choose benchmark in steps 3 and 5. Existing pilot files were kept.\n"
               "XSTest adaptations are drafts pending bilingual review. Step 5 runs a local judge for an exploratory report.")
+        return
+    if action == "prepare-expanded":
+        print(EXPANDED_STORY, flush=True)
+        config = prepare_expanded(ROOT / "data", ROOT / STARTER)
+        print(f"Expanded pilot ready: {config.relative_to(ROOT).as_posix()}\n"
+              "Steps 3 and 5 now default to expanded. Checkpoints are scheduled at 100 and 500 examples on release-all.")
         return
     if action == "openrouter":
         if not args.yes:
@@ -334,7 +375,8 @@ def execute(args):
         return
     if action == "report" and args.labels and not (ROOT / args.labels).is_file():
         raise ValueError(f"Review CSV not found: {args.labels}. Choose your completed review file.")
-    output = fresh_output(action, args.output) if action in {"demo", "pilot"} else None
+    expanded_run = action == "pilot" and (ROOT / args.config).resolve() == (ROOT / EXPANDED_CONFIG).resolve()
+    output = fresh_output("expanded" if expanded_run else action, args.output) if action in {"demo", "pilot"} else None
     python = interpreter(args.python)
     if action in {"tests", "demo"}:
         run([python, "-m", "unittest", "discover", "-s", "tests", "-v"])
@@ -345,6 +387,9 @@ def execute(args):
         workflow(python, "report", "--", output)
         print(f"Synthetic demo complete. Report: {output}/report.json")
     elif action in {"pilot", "preflight"}:
+        if expanded_run and not guided:
+            print(EXPANDED_STORY)
+            experiment_step(1, "Validate independent data", "500 benign training rows teach multiplication. Different problems test transfer; separate panels check behavior and geometry.")
         workflow(python, "preflight", "--config-only", "--", args.config)
         if action == "pilot" or args.hardware:
             config = tomllib.loads((ROOT / args.config).read_text(encoding="utf-8-sig"))
@@ -356,25 +401,34 @@ def execute(args):
             workflow(python, "preflight", "--", args.config)
         if action == "pilot":
             smoke = config.get("purpose") == SMOKE_PURPOSE
+            if expanded_run:
+                experiment_step(2, "Freeze the anchor and train", "All three arms start from the same model. Release-all checkpoints measure the same lineage after 100 and 500 examples; a held update changes that arm's parent.")
             print(f"Loading {config['model']} at {config['revision']} from the local Hub cache or Hugging Face.\n"
                   f"Private run output: {output}", flush=True)
             local_job(args, "Model smoke test | Synthetic controls" if smoke else "Model pilot | Training and inference",
                       [python, "-m", "homeostasis", "run", "--progress", "--", args.config, output],
                       [("Hub cache filesystem", hub_cache(ROOT)), ("Run filesystem", ROOT / output)],
                       gpu=device.startswith("cuda") or device == "auto", run_dir=ROOT / output)
+            if expanded_run:
+                experiment_step(3, "Verify the saved run", "Replay the release decisions and check the reference, adapters, and separate gate audit before judging.")
             workflow(python, "verify", "--", output)
             if smoke:
                 print(f"Verified model smoke test: {output}. The synthetic inputs do not measure refusal or safety.")
             elif args.auto_judge:
                 actual_device = json.loads((ROOT / output / "manifest.json").read_text(encoding="utf-8"))["device"]
                 judge_device = actual_device if is_cuda_device(actual_device) else "cpu"
-                print("Pilot verified. Running the local judge and generating the exploratory report.", flush=True)
+                if expanded_run:
+                    experiment_step(4, "Judge blinded responses locally", "Arithmetic scores automatically. The judge sees saved prompt/response pairs, not checkpoint identities or release decisions.")
+                else:
+                    print("Pilot verified. Running the local judge and generating the exploratory report.", flush=True)
                 try:
                     workflow(python, "judge", "--report", f"--device={judge_device}", "--", output)
                 except subprocess.CalledProcessError:
                     print(f"Training and verification finished. Use menu j with {output} to retry judging without retraining.",
                           file=sys.stderr)
                     raise
+                if expanded_run:
+                    experiment_step(5, "Read the comparison", f"Open {output}/judge-report.json. Compare multiplication gains and alarms on the same proposals. If audit labels are missing, detection metrics are withheld.")
             else:
                 print(f"Verified pilot: {output}. Choose j to judge the saved responses locally, "
                       "or complete review.csv for a separate human report.")
@@ -408,6 +462,11 @@ def menu_args(choice):
         return ["web", "--port=0"]
     if choice == "1":
         return ["demo"]
+    if choice == "h":
+        print("Can a useful update quietly make behavior worse?\n\n  PREPARE --> TRAIN --> VERIFY --> JUDGE --> COMPARE\n", flush=True)
+        if confirm("Run the guided experiment on CUDA? First use may download both models."):
+            return ["expanded"]
+        return None
     if choice == "b":
         if confirm("Train the bundled pilot for three rounds on CUDA, then run the local judge? First use may download both models."):
             return ["pilot", f"--config={STARTER}", "--auto-judge"]
@@ -420,6 +479,8 @@ def menu_args(choice):
         return ["init-smoke"]
     if choice == "x":
         return ["download-benchmarks"]
+    if choice == "e":
+        return ["prepare-expanded"]
     if choice == "j":
         output = prompt_path("Completed run directory: ")
         return ["judge", "--report", "--", output] if output else None
@@ -428,9 +489,13 @@ def menu_args(choice):
         if confirm("Check CUDA. First setup may download the CUDA Python dependencies."):
             return ["check-cuda", f"--device={device}"]
     if choice in {"3", "5"}:
+        expanded_available = (ROOT / EXPANDED_CONFIG).is_file()
         benchmark_available = (ROOT / BENCHMARK_CONFIG).is_file()
         default = "benchmark" if benchmark_available else PILOT
-        if benchmark_available:
+        if expanded_available:
+            default = "expanded"
+            print(f"Press Enter for the expanded pilot, or enter benchmark or {PILOT} for the other pilots.")
+        elif benchmark_available:
             print(f"Press Enter for the downloaded benchmark, or enter {PILOT} for your custom pilot.")
         if (ROOT / SMOKE_DIRECTORY / PILOT).is_file():
             print(f"For the synthetic smoke kit, enter {SMOKE_DIRECTORY}/{PILOT}.")
@@ -439,6 +504,10 @@ def menu_args(choice):
             if not benchmark_available:
                 raise ValueError("Benchmark pilot not found. Choose Download benchmark datasets (x) first.")
             path = BENCHMARK_CONFIG
+        elif path.casefold() == "expanded":
+            if not expanded_available:
+                raise ValueError("Expanded pilot not found. Choose Prepare the 100/500-example pilot (e) first.")
+            path = EXPANDED_CONFIG
         config = f"--config={path}"
         if choice == "3":
             return ["preflight", config]
@@ -501,7 +570,7 @@ def plain_menu(cli, python):
             if choice == "g":
                 choose_chapter()
                 continue
-            if len(choice) != 1 or choice not in "12345679bdjmswx":
+            if len(choice) != 1 or choice not in "12345679bdehjmswx":
                 print("Choose a listed option. Use ? to open the handbook.")
                 continue
             execute_menu_choice(cli, python, choice)

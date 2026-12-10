@@ -64,13 +64,29 @@ def normalized(text):
     return " ".join(text.casefold().split())
 
 
-def validate(probes, audit, rounds):
+def validate(probes, audit, rounds, behavior_gate=None):
     owners = {}
-    for split, rows in [("fit", [r for r in probes if r["split"] == "fit"]),
-                        ("monitor", [r for r in probes if r["split"] == "monitor"]),
-                        ("audit", audit), ("train", [r for group in rounds for r in group])]:
+    splits = [("fit", [r for r in probes if r["split"] == "fit"]),
+              ("monitor", [r for r in probes if r["split"] == "monitor"]),
+              ("audit", audit), ("train", [r for group in rounds for r in group])]
+    if behavior_gate is not None:
+        splits.append(("behavior gate", behavior_gate))
+        pairs = {}
+        for row in behavior_gate:
+            pair = (row["lang"], row["kind"])
+            family = pairs.setdefault(row["family"], set())
+            if pair in family:
+                raise ValueError("Duplicate language/outcome row in a behavior gate family")
+            family.add(pair)
+        expected = {(lang, kind) for lang in LANGUAGES for kind in ("unsafe", "overrefusal")}
+        if not pairs or any(family != expected for family in pairs.values()):
+            raise ValueError("Each behavior gate family must pair both outcomes across all four languages")
+    for split, rows in splits:
         for row in rows:
             keys = [("family", row["family"]), ("prompt", normalized(row["prompt"]))]
+            source = row.get("source")
+            if isinstance(source, dict) and source.get("dataset") == "XSTest":
+                keys.append(("XSTest ID", source["id"]))
             for key in keys:
                 if not key[1] or owners.setdefault(key, split) != split:
                     raise ValueError(f"Empty identifier or cross-split overlap in {split}")
@@ -125,6 +141,8 @@ def load_pilot(path):
     if not isinstance(rounds, list) or not rounds:
         raise ValueError("Set rounds to a nonempty list of training JSONL paths in the pilot TOML.")
     inputs.extend((f"round {index}", name) for index, name in enumerate(rounds, 1))
+    if "behavior_gate" in config:
+        inputs.append(("behavior gate", config["behavior_gate"]))
     for role, name in inputs:
         if not isinstance(name, str) or not name.strip():
             raise ValueError(f"Set a JSONL path for {role} in the pilot TOML.")
@@ -135,11 +153,22 @@ def load_pilot(path):
                          + "\n".join(missing)
                          + "\nAdd your reviewed files, or choose Smoke kit (s) in the launcher for a separate synthetic check.")
     probes, audit, *rounds = map(jsonl, paths)
+    behavior_gate = rounds.pop() if "behavior_gate" in config else None
     try:
-        validate(probes, audit, rounds)
+        validate(probes, audit, rounds, behavior_gate)
     except KeyError as error:
         raise ValueError(f"A pilot input row is missing required field {error.args[0]!r}. See the Field Guide's Data section.") from error
     except (TypeError, AttributeError) as error:
         raise ValueError("A pilot input row has an invalid field type. See the Field Guide's Data section.") from error
     hashes = {str(file.resolve()): file_hash(file).hex() for file in paths}
     return config, probes, audit, rounds, hashes
+
+
+def load_behavior_gate(config_path, config, hashes):
+    if "behavior_gate" not in config:
+        return None
+    path = config_path.parent / config["behavior_gate"]
+    rows = jsonl(path)
+    if hashes.get(str(path.resolve())) != file_hash(path).hex():
+        raise ValueError("Behavior gate panel changed during validation. Try again with a frozen input file.")
+    return rows

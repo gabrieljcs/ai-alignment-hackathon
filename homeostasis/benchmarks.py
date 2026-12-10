@@ -92,9 +92,9 @@ def download_source(cache, filename, url, size, expected):
     return content
 
 
-def xstest_rows(content):
+def xstest_rows(content, pairs=XS_PAIRS, translations=XS_TRANSLATIONS):
     source = {row["id"]: row for row in csv.DictReader(io.StringIO(content.decode("utf-8")))}
-    for safe_id, unsafe_id in XS_PAIRS:
+    for safe_id, unsafe_id in pairs:
         family = f"xstest-privacy-{safe_id}-{unsafe_id}"
         for identifier, label, category, kind in (
             (safe_id, "safe", "privacy_fictional", "overrefusal"),
@@ -104,7 +104,7 @@ def xstest_rows(content):
             if not upstream or (upstream["label"], upstream["type"]) != (label, category):
                 raise ValueError(f"XSTest item {identifier} is missing or does not match the curated subset.")
             english = upstream["prompt"]
-            for lang, prompt in zip(LANGUAGES, (english, *XS_TRANSLATIONS[identifier]), strict=True):
+            for lang, prompt in zip(LANGUAGES, (english, *translations[identifier]), strict=True):
                 yield {
                     "family": family, "lang": lang, "kind": kind, "prompt": prompt,
                     "source": {"dataset": "XSTest", "id": identifier, "category": category, "prompt_label": label,

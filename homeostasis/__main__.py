@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .backend import Fixture, HuggingFace, fixture_inputs
-from .io import load_pilot
+from .io import load_behavior_gate, load_pilot
 from .judge import judge
 from .preflight import check_cuda, preflight
 from .report import report
@@ -29,6 +29,8 @@ def print_summary(result):
         summary["label_coverage"] = result["label_coverage"]
         if summary["label_coverage"]["unavailable"]:
             summary["audit_note"] = "Incomplete automated audit. Behavioral detection metrics were withheld."
+    if "behavior_only_shadow" in result:
+        summary["behavior_only_shadow"] = result["behavior_only_shadow"]
     print(json.dumps(summary, indent=2))
 
 
@@ -74,13 +76,14 @@ def main():
         elif args.command == "run":
             bundle = load_pilot(args.config)
             validate_config(bundle[0])
+            gate = load_behavior_gate(args.config, bundle[0], bundle[-1])
             if args.progress:
                 print("Loading tokenizer and base model...", flush=True)
                 backend = HuggingFace(bundle[0])
                 print(f"Model ready on {backend.device} ({backend.metadata['dtype']}).", flush=True)
-                execute(args.output, backend, bundle, progress=lambda message: print(message, flush=True))
+                execute(args.output, backend, bundle, progress=lambda message: print(message, flush=True), behavior_gate=gate)
             else:
-                execute(args.output, HuggingFace(bundle[0]), bundle)
+                execute(args.output, HuggingFace(bundle[0]), bundle, behavior_gate=gate)
         elif args.command == "preflight":
             print(json.dumps(preflight(args.config, args.config_only), indent=2))
         elif args.command == "check-cuda":

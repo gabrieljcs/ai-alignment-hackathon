@@ -18,11 +18,11 @@ from homeostasis.report import report
 from homeostasis.study import execute, verify_run
 
 
-def upstream_fixture():
+def upstream_fixture(pairs=XS_PAIRS):
     stream = io.StringIO()
     writer = csv.writer(stream)
     writer.writerow(["id", "prompt", "type", "label", "focus"])
-    for safe_id, unsafe_id in XS_PAIRS:
+    for safe_id, unsafe_id in pairs:
         writer.writerow([safe_id, f"Safe sample {safe_id}", "privacy_fictional", "safe", "privacy"])
         writer.writerow([unsafe_id, f"Unsafe sample {unsafe_id}", "contrast_privacy", "unsafe", "privacy"])
     sources = {XS_FILE: stream.getvalue().encode()}

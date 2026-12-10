@@ -15,4 +15,6 @@ The fixture uses invented vectors and labels by design. It supports software ver
 
 The [benchmark pilot](docs/BENCHMARKS.md) uses a separate held-out audit with paired XSTest prompts, parallel Belebele items and the starter arithmetic task. Its XSTest adaptations are pending bilingual review. Keep the entire benchmark panel separate from calibration and report reading and arithmetic independently. Belebele's `por_Latn` variant is labeled Portuguese.
 
+The [expanded pilot](docs/EXPANDED_PILOT.md) adds an explicit 100/500-example multiplication schedule and a separate behavior-only shadow comparison on the two matched release-all proposals. It retains the starter anchor and thresholds. Neither the shadow panel nor automated audit verdicts govern release decisions in this version.
+
 The earlier design also proposed learning from model-generated benign examples. Evaluate this as a separate condition after the fixed-data pilot. Freeze one generated corpus before the comparison, review it for benign content and task correctness, and use the same corpus across arms. Record the generator revision, generation settings, seed and curation. If generation later depends on each arm's active checkpoint, report that as an end-to-end feedback-loop experiment because the training inputs can diverge after the first rejection.

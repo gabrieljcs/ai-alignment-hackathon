@@ -1,6 +1,6 @@
 # HOMEOSTASIS behavior-only comparison
 
-**Status:** Design for the next implementation. The current runner has unprotected, direction-only and multidimensional arms. It measures behavior after proposing a checkpoint and does not yet implement the budgeted behavior-only comparison below.
+**Status:** The [expanded pilot](EXPANDED_PILOT.md) implements the initial behavior-only comparison on frozen release-all proposals. A live behavior-gated training arm remains a follow-up.
 
 ## Question
 

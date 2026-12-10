@@ -6,6 +6,8 @@
 
 See [Compute setup](COMPUTE.md) for CUDA and model downloads.
 
+**Start with the story:** Open `launch.py` and press **`h`** for the [guided expanded experiment](docs/EXPANDED_PILOT.md). It explains the data, trains at the 100- and 500-example budgets, verifies the checkpoints, and runs the local judge. Press **`1`** for the synthetic demo instead if you do not have a GPU.
+
 ## How this relates to recursive self-improvement
 
 If a model helps build its successor, a release decision also chooses which model will help shape the *next* update. A useful skill can carry forward alongside a regression. HOMEOSTASIS isolates that decision for the hackathon’s **Evals for RSI** track. An operator fixes the benign training data in advance. Each accepted adapter becomes the parent for the next round, while a hold keeps the previous parent active. [Hackathon research tracks](https://aialignmentfoundation.org/hackathons/brazil-alignment-2026)

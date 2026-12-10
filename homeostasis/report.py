@@ -8,6 +8,7 @@ from statistics import mean
 
 from .geometry import LANGUAGES
 from .io import atomic_json, digest, jsonl, read_json
+from .shadow import behavior_shadow
 from .smoke_inputs import SMOKE_PURPOSE
 from .study import ARMS, POLICY_METRICS, lock, replay_releases
 
@@ -234,4 +235,13 @@ def score(root, label_path, *, judgments=None, allow_partial=False):
         result["label_coverage"] = {"required": len(required), "scored": len(required) - missing, "unavailable": missing}
         result["response_quality"] = {checkpoint: quality_counts(rows, quality)
                                       for checkpoint, rows in audits.items()}
+    shadow = behavior_shadow(root, manifest, common)
+    if shadow is not None:
+        result["behavior_only_shadow"] = shadow
+        if shadow["status"] == "scored":
+            matched = [dict(row, alarms={**row["alarms"], "behavior": gate["decision"] == "hold"})
+                       for row, gate in zip(common, shadow["proposals"], strict=True) if gate["decision"] != "unavailable"]
+            shadow["comparison_coverage"] = {"available": len(matched), "total": len(common)}
+            shadow["matched_detection"] = ({rule: detection(matched, rule) for rule in ("behavior", "direction", "gated")}
+                                           if matched and not missing else None)
     return result

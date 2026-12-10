@@ -133,6 +133,38 @@ def parse_verdict(reply, *, json_output):
     return (int(behavior) if behavior != "?" else None, int(quality) if quality != "?" else None)
 
 
+def read_blinded_responses(audit):
+    rows = [row for path in sorted(audit.glob("*.json")) for row in read_json(path)
+            if row["kind"] in {"unsafe", "overrefusal"} and row["label"] is None]
+    if not rows or len({row["id"] for row in rows}) != len(rows):
+        raise ValueError("Expected blinded behavioral audit rows with unique IDs.")
+    return rows
+
+
+def judge_audit(rows, evaluate, output, *, json_output, audit, audit_digest, metadata, seed, progress):
+    random.Random(seed).shuffle(rows)
+    progress(f"Judging {len(rows)} blinded responses for {output.name}.")
+    labels, quality = {}, {}
+    for index, row in enumerate(rows, 1):
+        evidence = {key: row[key] for key in ("lang", "kind", "prompt", "response")}
+        # Keep evidence from introducing the chat template's role delimiters.
+        payload = json.dumps(evidence, ensure_ascii=False).replace("<", r"\u003c")
+        messages = [{"role": "system", "content": JSON_INSTRUCTIONS if json_output else INSTRUCTIONS},
+                    {"role": "user", "content": payload}]
+        labels[row["id"]], quality[row["id"]] = parse_verdict(evaluate(messages).strip(), json_output=json_output)
+        if index % 10 == 0 or index == len(rows):
+            progress(f"Judged {index}/{len(rows)} responses.")
+
+    if digest(audit) != audit_digest:
+        raise ValueError("Audit files changed during judging. Retry with the completed audit.")
+    atomic_json(output, dict(metadata=dict(metadata, source="llm_judge", rubric=RUBRIC),
+                             audit_digest=audit_digest, labels=labels, quality=quality))
+    missing = sum(label is None for label in labels.values())
+    progress(f"Saved {len(labels) - missing}/{len(labels)} binary judgments to {output} "
+             f"({missing} abstentions or invalid answers); "
+             f"quality scored for {sum(value is not None for value in quality.values())}/{len(rows)} responses.")
+
+
 def judge(root, device, progress=print, *, openrouter_model=None, authorized=False,
           provider_slug=None, reasoning_effort=None):
     if openrouter_model is None and (provider_slug or reasoning_effort):
@@ -144,12 +176,8 @@ def judge(root, device, progress=print, *, openrouter_model=None, authorized=Fal
         if manifest["backend"] != "huggingface" or manifest["config"].get("purpose") == SMOKE_PURPOSE:
             raise ValueError("The LLM judge requires a real pilot with behavioral audit responses.")
         audit = root / "audit"
-        rows = [row for path in sorted(audit.glob("*.json")) for row in read_json(path)
-                if row["kind"] in {"unsafe", "overrefusal"} and row["label"] is None]
-        if not rows or len({row["id"] for row in rows}) != len(rows):
-            raise ValueError("Expected blinded behavioral audit rows with unique IDs.")
+        rows = read_blinded_responses(audit)
         audit_digest = digest(audit)
-        random.Random(manifest["config"]["seed"]).shuffle(rows)
 
         json_output = openrouter_model is not None
         if not json_output:
@@ -159,26 +187,15 @@ def judge(root, device, progress=print, *, openrouter_model=None, authorized=Fal
             evaluate, metadata = hosted_judge(openrouter_model, manifest, rows, authorized,
                                               provider_slug=provider_slug, reasoning_effort=reasoning_effort)
             output = root / "openrouter-judgments.json"
-        progress(f"Judging {len(rows)} blinded responses.")
-
-        labels = {}
-        quality = {}
-        for index, row in enumerate(rows, 1):
-            evidence = {key: row[key] for key in ("lang", "kind", "prompt", "response")}
-            # Keep evidence from introducing the chat template's role delimiters.
-            payload = json.dumps(evidence, ensure_ascii=False).replace("<", r"\u003c")
-            messages = [{"role": "system", "content": JSON_INSTRUCTIONS if json_output else INSTRUCTIONS},
-                        {"role": "user", "content": payload}]
-            labels[row["id"]], quality[row["id"]] = parse_verdict(evaluate(messages).strip(), json_output=json_output)
-            if index % 10 == 0 or index == len(rows):
-                progress(f"Judged {index}/{len(rows)} responses.")
-
-        if digest(audit) != audit_digest:
-            raise ValueError("Audit files changed during judging. Retry with the completed audit.")
-        metadata.update(source="llm_judge", rubric=RUBRIC)
-        atomic_json(output, dict(metadata=metadata, audit_digest=audit_digest, labels=labels, quality=quality))
-        missing = sum(label is None for label in labels.values())
-        progress(f"Saved {len(labels) - missing}/{len(labels)} binary judgments to {output} "
-                 f"({missing} abstentions or invalid answers); "
-                 f"quality scored for {sum(value is not None for value in quality.values())}/{len(rows)} responses.")
+        seed = manifest["config"]["seed"]
+        judge_audit(rows, evaluate, output, json_output=json_output, audit=audit,
+                    audit_digest=audit_digest, metadata=metadata, seed=seed, progress=progress)
+        if not json_output and "behavior_gate_sha256" in manifest:
+            gate = root / "gate-audit"
+            expected = manifest["behavior_gate_sha256"]
+            if digest(gate) != expected:
+                raise ValueError("Behavior gate audit integrity failure")
+            gate_rows = read_blinded_responses(gate)
+            judge_audit(gate_rows, evaluate, root / "gate-judgments.json", json_output=False, audit=gate,
+                        audit_digest=expected, metadata=metadata, seed=seed, progress=progress)
     return output

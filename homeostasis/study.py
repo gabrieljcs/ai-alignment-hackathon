@@ -193,13 +193,31 @@ def verify_run(root):
         expected = manifest.get("reference_sha256")
         if expected is not None and digest(root / "reference.json") != expected:
             raise ValueError("Reference integrity failure")
+        if "behavior_gate_sha256" in manifest and digest(root / "gate-audit") != manifest["behavior_gate_sha256"]:
+            raise ValueError("Behavior gate audit integrity failure")
         return dict(active=active, verified_proposals=len(proposals), reference_verified=expected is not None)
 
 
-def execute(root, backend, bundle, progress=lambda _: None):
+def collect_gate_audit(root, backend, panel, proposals, progress):
+    destination = root / "gate-audit"
+    destination.mkdir()
+    timings = {}
+    for event in [dict(checkpoint="anchor", sha256=None), *proposals]:
+        checkpoint = event["checkpoint"]
+        adapter = verify_candidate(root, checkpoint, event["sha256"])
+        progress(f"{checkpoint}: running the separate behavior gate audit on {len(panel)} rows.")
+        start = perf_counter()
+        backend.prepare(adapter)
+        labels = audit_checkpoint(backend, panel, f"gate:{checkpoint}")
+        timings[checkpoint] = perf_counter() - start
+        atomic_json(destination / f"{checkpoint}.json", labels)
+    return {"behavior_gate_sha256": digest(destination), "behavior_gate_seconds": timings}
+
+
+def execute(root, backend, bundle, progress=lambda _: None, *, behavior_gate=None):
     config, probes, audit, rounds, hashes = bundle
     validate_config(config)
-    validate(probes, audit, rounds)
+    validate(probes, audit, rounds, behavior_gate)
     root.mkdir(parents=True, mode=0o700)
     with lock(root):
         for directory in ("active", "checkpoints", "audit"):
@@ -224,6 +242,7 @@ def execute(root, backend, bundle, progress=lambda _: None):
         manifest["reference_sha256"] = digest(root / "reference.json")
         progress(f"Anchor: running inference on {len(audit)} audit rows.")
         atomic_json(root / "audit" / "anchor.json", audit_checkpoint(backend, audit, "anchor"))
+        shared_proposals = []
         for arm in ARMS:
             active, active_digest = "anchor", None
             update_pointer(root, arm, active)
@@ -265,12 +284,20 @@ def execute(root, backend, bundle, progress=lambda _: None):
                 event["seconds"] = dict(train=train_seconds, all_signals=probe_seconds,
                                         policy_probe=policy_probe_seconds, audit=perf_counter() - start)
                 append_event(root, event)
+                if arm == "unprotected" and behavior_gate is not None:
+                    shared_proposals.append(event)
                 if accepted:
                     active, active_digest = checkpoint, checksum
                     update_pointer(root, arm, active)
                 progress(f"{checkpoint}: inference finished in {event['seconds']['audit']:.1f}s; "
                          f"{'accepted' if accepted else 'held'}.")
         write_packet(root, config["seed"])
+        if behavior_gate is not None:
+            try:
+                manifest.update(collect_gate_audit(root, backend, behavior_gate, shared_proposals, progress))
+            except (OSError, RuntimeError, ValueError) as error:
+                manifest["behavior_gate_error"] = f"{type(error).__name__}: {error}"
+                progress(f"Separate behavior gate audit unavailable: {error}")
         atomic_json(root / "manifest.json", dict(manifest, complete=True))
 
 
