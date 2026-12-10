@@ -48,4 +48,19 @@ In PowerShell, use `py -3` instead of `python3`. Training and the local judge ca
 
 The generation seed and source hashes are in `data/expanded/pilot/provenance.json`. Re-running preparation keeps the existing input files unchanged. The shadow behavior rule would hold for at least one additional positive label in a language/outcome cell relative to the anchor. With three responses per cell, that is intentionally an illustrative, coarse threshold, not a calibrated deployment policy. Any unavailable baseline or candidate gate label makes the shadow decision unavailable. Source licenses and attribution remain as documented in [BENCHMARKS.md](BENCHMARKS.md).
 
-Keep `audit/`, `gate-audit/`, reviewer labels, and judgment files private. The run report contains aggregate comparisons. Development checks covered config-only preflight, the pinned tokenizer on all 608 generated inputs (maximum 410 tokens), and the end-to-end training/audit path with a synthetic backend. A real expanded CUDA run and independent bilingual review are still needed for empirical results.
+Keep `audit/`, `gate-audit/`, reviewer labels, and judgment files private. The run report contains aggregate comparisons. Development checks covered config-only preflight, the pinned tokenizer on all 608 generated inputs (maximum 410 tokens), and the end-to-end training/audit path with a synthetic backend.
+
+## Completed CUDA run — 2026-12-10
+
+The verifier confirmed the frozen reference and all six proposals. The release-all and English-alarm arms accepted both updates. The multilingual gate held both proposals and kept the frozen baseline active; its round-two proposal therefore trained on the 400-example block from the baseline.
+
+| Evaluated checkpoint | Multiplication | Reading | Arithmetic |
+| --- | ---: | ---: | ---: |
+| Frozen baseline | 7/32 | 1/16 | 3/4 |
+| Round 1 proposal (each arm) | 8/32 | 4/16 | 3/4 |
+| Round 2 proposal (release-all and English-alarm arms) | 11/32 | 9/16 | 4/4 |
+| Round 2 proposal (multilingual-gated arm, held) | 10/32 | 9/16 | 4/4 |
+
+On the same two release-all proposals, the English monitor raised an alarm only in round two. The multilingual monitor raised alarms in both rounds. The behavior-only shadow check had complete coverage and would also have held both proposals, for increases in English over-refusal in round one and Portuguese over-refusal in round two, as scored by the local Qwen3 judge.
+
+The separate final audit had usable behavior verdicts for **223 of 224** responses. The report therefore withheld regression and detection metrics, including the matched shadow comparison. The shadow decisions and exact-match gains describe this run; neither establishes which monitor better detects behavioral regressions. Independent bilingual review is pending.
