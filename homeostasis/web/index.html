@@ -67,7 +67,7 @@
           <button type="button" data-arm="direction" aria-pressed="false">English alarm</button>
           <button type="button" data-arm="gated" aria-pressed="false">Multilingual gate</button>
         </div>
-        <div id="empty-chart" class="empty">
+        <div id="empty-chart" class="empty" hidden>
           <p>Start the synthetic demo in another terminal. The chart picks up completed proposals automatically.</p>
           <code>python3 launch.py demo</code>
           <p class="secondary">PowerShell: <code>py -3 launch.py demo</code></p>
@@ -85,6 +85,8 @@
           <details><summary>Read the plotted values</summary><table><thead><tr><th scope="col">Round</th><th scope="col">Angle</th><th scope="col">Decision</th></tr></thead><tbody id="values"></tbody></table></details>
         </div>
         <p id="audit" class="audit-note" hidden></p>
+        <p id="run-warning" class="secondary" role="status" hidden></p>
+        <p id="viewer-notice" class="secondary" role="status" hidden></p>
         <p id="viewer-error" class="secondary" role="status" hidden></p>
       </div>
       <p class="privacy-note">Local and read-only. The page serves aggregate measurements, not prompts, responses, or reviewer labels.</p>

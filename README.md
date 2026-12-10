@@ -30,7 +30,7 @@ Use **↑/↓** to move, **Enter** to select, and **Tab** to switch between Expe
 
 Use `python3 launch.py --plain` for the line-based menu, `python3 launch.py about` for the complete handbook in plain text, or `python3 launch.py about data` for a single chapter.
 
-Choose **Open the browser presentation** (`w`), or run `python3 launch.py web` (`py -3 launch.py web` in PowerShell). It opens the project walkthrough and a live chart at `http://127.0.0.1:8765`. Run the demo or pilot in another terminal to watch proposals appear. The viewer is read-only and serves aggregate measurements from `runs/`; prompts, outputs, and labels stay off the page. Use `--port` if needed and Ctrl-C to stop the server.
+Choose **Open the browser presentation** (`w`), or run `python3 launch.py web` (`py -3 launch.py web` in PowerShell). The menu picks a free local port; the command defaults to `http://127.0.0.1:8765` and accepts `--port 0` if that port is busy. Run the demo or pilot in another terminal to watch proposals appear. The viewer is read-only and serves aggregate measurements from `runs/`; prompts, outputs, and labels stay off the page. Press Ctrl-C in the server's terminal to stop it.
 
 Choose **Watch the synthetic demo** first. The live chart shows the angle between the proposal's English refusal direction and the frozen anchor. Press **Tab** on the chart to switch among release-all, English alarm, and the multilingual gate. The plot shows the English signal; the gate also uses other measurements. The demo uses invented data and requires no model weights or GPU. It verifies its checkpoints and writes `report.json` after the chart.
 

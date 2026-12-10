@@ -94,6 +94,9 @@ def view(screen, title, process, disks, gpu, run_dir):
                 arm = arms[arm_index]
                 write(row, history.header(arm), curses.A_BOLD)
                 row += 1
+                if history.warning:
+                    write(row, history.warning, curses.A_DIM)
+                    row += 1
                 if history.threshold is not None:
                     write(row, f"Anchor: 0 deg   * proposal   | English alarm: {history.threshold:g} deg   + both", curses.A_DIM)
                     row += 1
@@ -128,7 +131,8 @@ def view(screen, title, process, disks, gpu, run_dir):
                         write(line_row, line)
             footer = "Enter or q: return" if finished or process is None else "Ctrl-C: stop job   g: next GPU page"
             if history is not None:
-                footer = f"{'Enter: continue' if finished else 'Ctrl-C: stop'}  Tab: switch track{'  g: more GPUs' if gpu else ''}"
+                action = ("Enter: continue" if status == 0 else "Enter: return") if finished else "Ctrl-C: stop"
+                footer = f"{action}  Tab: switch track{'  g: more GPUs' if gpu else ''}"
             write(rows - 1, footer, curses.A_DIM)
             screen.refresh()
             key = screen.getch()

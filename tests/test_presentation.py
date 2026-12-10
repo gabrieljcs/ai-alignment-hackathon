@@ -6,7 +6,7 @@ import tempfile
 from threading import Thread
 import unittest
 
-from homeostasis.presentation import handler
+from homeostasis.presentation import handler, serve
 
 
 class PresentationTest(unittest.TestCase):
@@ -53,6 +53,20 @@ class PresentationTest(unittest.TestCase):
                                      [{"round": 1, "angle": 25.5, "released": False}])
                     _, invalid = get("/api/runs?run=..%2Fdemo")
                     self.assertIsNone(json.loads(invalid)["selected"])
+
+                    with (run / "events.jsonl").open("a", encoding="utf-8") as stream:
+                        stream.write("{invalid}\n")
+                        stream.write(json.dumps(dict(event, arm="unknown")) + "\n")
+                        stream.write(json.dumps(dict(event, round=4)) + "\n")
+                        stream.write('{"type":"proposal"')
+                    status, recovered = get("/api/runs?run=demo")
+                    self.assertEqual(status, 200)
+                    direction = json.loads(recovered)["direction"]
+                    self.assertIn("Skipped 2", direction["warning"])
+                    self.assertEqual([proposal["round"] for proposal in direction["arms"]["gated"]["proposals"]], [1, 4])
+
+                    with self.assertRaisesRegex(ValueError, "already in use.*web --port 0"):
+                        serve(root, server.server_port, open_browser=False)
                 finally:
                     server.shutdown()
                     thread.join()

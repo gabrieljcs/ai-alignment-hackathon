@@ -13,6 +13,7 @@ import tomllib
 
 from homeostasis.download import model_revision
 from homeostasis.guide import CHAPTERS, choose_chapter, print_guide, read_guide, show_banner
+from homeostasis.run_paths import require_new_run, require_run
 from homeostasis.telemetry import free_space, gib, gpu_readings, hub_cache
 
 
@@ -145,22 +146,29 @@ def show_gpus(args):
 def fresh_output(name, requested):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%fZ")
     output = requested or f"runs/{name}-{stamp}"
-    path = ROOT / output
-    if path.exists() or path.is_symlink():
-        raise ValueError(f"Choose a fresh output path; it already exists: {output}")
+    require_new_run(ROOT / output)
     return output
 
 
 def make_config():
-    source = (ROOT / "pilot.example.toml").read_text(encoding="utf-8")
-    lines = source.splitlines()
-    with (ROOT / PILOT).open("x", encoding="utf-8") as config:
+    path = ROOT / PILOT
+    if path.is_file():
+        print(f"{PILOT} already exists. It was kept unchanged; use it for preflight or the model pilot.")
+        return
+    if path.exists() or path.is_symlink():
+        raise ValueError(f"Cannot create {PILOT}: the path is occupied by a directory or broken link.")
+    lines = (ROOT / "pilot.example.toml").read_text(encoding="utf-8").splitlines()
+    try:
+        stream = path.open("x", encoding="utf-8")
+    except FileExistsError as error:
+        raise ValueError(f"Cannot create {PILOT}: the path appeared during setup. Check it and try again.") from error
+    with stream:
         for line in lines:
             if line.startswith("device ="):
                 line = 'device = "cuda"'
             elif line.startswith("rounds ="):
                 line = 'rounds = ["data/round1.jsonl"]'
-            config.write(line + "\n")
+            stream.write(line + "\n")
     print(f"Created {PILOT} for one update round. Add the reviewed data files listed in it.\n"
           "See 'Prepare private pilot inputs' in the handbook (launch.py about data), then run preflight.")
 
@@ -239,18 +247,22 @@ def execute(args):
 
     if action in {"pilot", "preflight"} and not (ROOT / args.config).is_file():
         raise ValueError(f"Configuration not found: {args.config}. Run init-pilot to create {PILOT}.")
+    if action in {"verify", "report", "rollback"}:
+        require_run(ROOT / args.output)
+    if action == "report" and args.labels and not (ROOT / args.labels).is_file():
+        raise ValueError(f"Review CSV not found: {args.labels}. Choose your completed review file.")
     output = fresh_output(action, args.output) if action in {"demo", "pilot"} else None
     python = interpreter(args.python)
     if action in {"tests", "demo"}:
         run([python, "-m", "unittest", "discover", "-s", "tests", "-v"])
     if action == "demo":
         local_job(args, "Synthetic demo | Four rounds, three tracks",
-                  [python, "-m", "homeostasis", "fixture", output], run_dir=ROOT / output)
-        workflow(python, "verify", output)
-        workflow(python, "report", output)
+                  [python, "-m", "homeostasis", "fixture", "--", output], run_dir=ROOT / output)
+        workflow(python, "verify", "--", output)
+        workflow(python, "report", "--", output)
         print(f"Synthetic demo complete. Report: {output}/report.json")
     elif action in {"pilot", "preflight"}:
-        workflow(python, "preflight", args.config, "--config-only")
+        workflow(python, "preflight", "--config-only", "--", args.config)
         if action == "pilot" or args.hardware:
             config = tomllib.loads((ROOT / args.config).read_text(encoding="utf-8-sig"))
             device = config.get("device", "auto")
@@ -258,66 +270,74 @@ def execute(args):
                 raise ValueError('Set device = "cuda" for the managed CUDA environment, '
                                  "or use --python for another backend.")
             python = interpreter(args.python, "cuda")
-            workflow(python, "preflight", args.config)
+            workflow(python, "preflight", "--", args.config)
         if action == "pilot":
             print(f"Loading {config['model']} at {config['revision']} from the local Hub cache or Hugging Face.\n"
                   f"Private run output: {output}", flush=True)
             local_job(args, "Model pilot | Training and inference",
-                      [python, "-m", "homeostasis", "run", args.config, output, "--progress"],
+                      [python, "-m", "homeostasis", "run", "--progress", "--", args.config, output],
                       [("Hub cache filesystem", hub_cache(ROOT)), ("Run filesystem", ROOT / output)],
                       gpu=device.startswith("cuda") or device == "auto", run_dir=ROOT / output)
-            workflow(python, "verify", output)
+            workflow(python, "verify", "--", output)
             print(f"Verified pilot. Complete the blinded labels in {output}/review.csv privately, "
                   "then select Report with the completed CSV.")
     elif action == "verify":
-        workflow(python, "verify", args.output)
+        workflow(python, "verify", "--", args.output)
     elif action == "report":
-        labels = ["--labels", args.labels] if args.labels else []
-        workflow(python, "report", args.output, *labels)
+        labels = [f"--labels={args.labels}"] if args.labels else []
+        workflow(python, "report", *labels, "--", args.output)
         print(f"Report: {args.output}/report.json")
     elif action == "rollback":
-        workflow(python, "rollback", args.output, args.arm, args.checkpoint)
-        workflow(python, "verify", args.output)
+        workflow(python, "rollback", "--", args.output, args.arm, args.checkpoint)
+        workflow(python, "verify", "--", args.output)
 
 
 def confirm(message):
     return input(f"{message} Continue? [y/N] ").strip().lower() in {"y", "yes"}
 
 
+def prompt_path(message):
+    path = input(message).strip()
+    if len(path) >= 2 and path[0] in "\"'" and path[-1] == path[0]:
+        return path[1:-1]
+    return path
+
+
 def menu_args(choice):
     if choice == "w":
-        return ["web"]
+        return ["web", "--port=0"]
     if choice == "1":
         return ["demo"]
     if choice == "2":
         return ["init-pilot"]
     if choice in {"3", "4", "5"}:
-        config = input(f"Pilot config [{PILOT}]: ").strip() or PILOT
+        path = prompt_path(f"Pilot config [{PILOT}]: ") or PILOT
+        config = f"--config={path}"
         if choice == "3":
-            return ["preflight", "--config", config]
+            return ["preflight", config]
         if choice == "4" and confirm("Check CUDA. First setup may download the CUDA Python dependencies."):
-            return ["preflight", "--hardware", "--config", config]
+            return ["preflight", "--hardware", config]
         if choice == "5" and confirm("Check inputs and CUDA, then load/download the pinned model and run the pilot."):
-            return ["pilot", "--config", config]
+            return ["pilot", config]
     if choice in {"6", "7", "9"}:
-        output = input("Run directory: ").strip()
+        output = prompt_path("Run directory: ")
         if not output:
             return None
         if choice == "6":
-            return ["verify", output]
+            return ["verify", "--", output]
         if choice == "7":
-            labels = input("Completed review CSV (blank for synthetic runs): ").strip()
-            return ["report", output, *(["--labels", labels] if labels else [])]
+            labels = prompt_path("Completed review CSV (blank for synthetic runs): ")
+            return ["report", *([f"--labels={labels}"] if labels else []), "--", output]
         arm = input(f"Arm ({', '.join(ARMS)}): ").strip()
         if arm not in ARMS:
             raise ValueError("Choose a listed arm.")
         checkpoint = input("Accepted checkpoint ID: ").strip()
         if checkpoint and confirm(f"Restore {arm} to {checkpoint} in {output}?"):
-            return ["rollback", output, arm, checkpoint]
+            return ["rollback", "--", output, arm, checkpoint]
     if choice == "d":
-        config = input("Model TOML [pilot.toml or pilot.example.toml]: ").strip()
+        config = prompt_path("Model TOML [pilot.toml or pilot.example.toml]: ")
         if confirm("Download the pinned tokenizer and weights into the shared cache, using several GB if uncached."):
-            return ["download", *(["--config", config] if config else [])]
+            return ["download", *([f"--config={config}"] if config else [])]
     if choice == "m":
         return ["gpu", "--watch"]
     return None
@@ -332,6 +352,12 @@ def execute_menu_choice(cli, python, choice, dashboard=False):
     args.dashboard = dashboard
     execute(args)
     return not (dashboard and args.action in {"download", "gpu"})
+
+
+def show_menu_error(error):
+    message = (f"Command failed (exit {error.returncode}). See the output above."
+               if isinstance(error, subprocess.CalledProcessError) else str(error))
+    print(f"HOMEOSTASIS: {message}", file=sys.stderr)
 
 
 def plain_menu(cli, python):
@@ -360,7 +386,7 @@ def plain_menu(cli, python):
         except KeyboardInterrupt:
             print("\nInterrupted.")
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
-            print(f"HOMEOSTASIS: {error}", file=sys.stderr)
+            show_menu_error(error)
 
 
 def menu(cli, python, plain):
@@ -421,8 +447,11 @@ def menu(cli, python, plain):
         except KeyboardInterrupt:
             print("\nInterrupted.")
             finished = True
+        except curses.error:
+            print("HOMEOSTASIS: The terminal dashboard failed. Try the plain menu with --plain.", file=sys.stderr)
+            finished = True
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
-            print(f"HOMEOSTASIS: {error}", file=sys.stderr)
+            show_menu_error(error)
             finished = True
         if finished:
             try:

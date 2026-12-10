@@ -8,6 +8,7 @@ from .backend import Fixture, HuggingFace, fixture_inputs
 from .io import load_pilot
 from .preflight import preflight
 from .report import report
+from .run_paths import require_new_run, require_run
 from .study import ARMS, execute, rollback, validate_config, verify_run
 
 
@@ -32,6 +33,10 @@ def main():
     recovery.add_argument("checkpoint")
     args = parser.parse_args()
     try:
+        if args.command in {"fixture", "run"}:
+            require_new_run(args.output)
+        if args.command in {"verify", "report", "rollback"}:
+            require_run(args.output)
         if args.command == "fixture":
             execute(args.output, Fixture(), fixture_inputs())
         elif args.command == "run":

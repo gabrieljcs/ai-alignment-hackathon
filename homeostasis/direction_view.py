@@ -17,15 +17,24 @@ class DirectionHistory:
         self.threshold = None
         self.layer = None
         self.offset = 0
+        self.skipped_records = 0
+        self.read_warning = None
         self.proposals = {arm: deque(maxlen=limit) for arm in ARM_LABELS}
 
     def refresh(self):
+        self.read_warning = None
         if self.threshold is None:
             try:
                 config = json.loads((self.run / "manifest.json").read_text(encoding="utf-8"))["config"]
-                self.layer = config["direction_layer"]
-                self.threshold = config["thresholds"]["direction"]
-            except (OSError, ValueError, KeyError):
+                layer = config["direction_layer"]
+                threshold = config["thresholds"]["direction"]
+                if type(layer) is not int or type(threshold) not in (float, int) or not 0 <= threshold < float("inf"):
+                    raise ValueError("Invalid direction settings")
+                self.layer, self.threshold = layer, threshold
+            except FileNotFoundError:
+                return
+            except (OSError, ValueError, KeyError, TypeError):
+                self.read_warning = "The run's direction settings could not be read."
                 return
 
         try:
@@ -36,12 +45,30 @@ class DirectionHistory:
                     if not line.endswith(b"\n"):
                         break
                     self.offset += len(line)
-                    event = json.loads(line)
-                    if event["type"] == "proposal":
-                        self.proposals[event["arm"]].append(event)
-        except (OSError, ValueError):
-            # A temporary read or parse failure shouldn't interrupt training.
-            return
+                    try:
+                        event = json.loads(line)
+                        if event["type"] == "rollback":
+                            continue
+                        arm = event["arm"]
+                        scores = event["measurements"]["scores"]
+                        if (event["type"] != "proposal" or type(event["round"]) is not int or event["round"] < 1
+                                or type(event["accepted"]) is not bool or not isinstance(scores, dict)):
+                            raise ValueError("Invalid proposal record")
+                        self.proposals[arm].append(event)
+                    except (ValueError, KeyError, TypeError):
+                        self.skipped_records += 1
+        except FileNotFoundError:
+            pass  # The first proposal may still be running.
+        except OSError:
+            self.read_warning = "The run's proposal records could not be read."
+
+    @property
+    def warning(self):
+        if self.read_warning:
+            return self.read_warning
+        if self.skipped_records:
+            return f"Skipped {self.skipped_records} unreadable event record(s). The chart may have gaps."
+        return None
 
     def header(self, arm):
         label = f"English refusal direction | {ARM_LABELS[arm]}"

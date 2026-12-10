@@ -1,8 +1,8 @@
 """A loopback-only, read-only presentation of aggregate study results."""
 
+import errno
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import math
 from pathlib import Path
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
@@ -22,9 +22,11 @@ BACKENDS = {"synthetic_fixture": "Synthetic demo", "huggingface": "Model pilot"}
 
 def run_catalog(root):
     runs = []
-    if not root.is_dir():
+    try:
+        paths = list(root.iterdir())
+    except FileNotFoundError:
         return runs
-    for path in root.iterdir():
+    for path in paths:
         manifest = path / "manifest.json"
         if path.is_symlink() or manifest.is_symlink():
             continue
@@ -42,7 +44,9 @@ def run_catalog(root):
 
 def summarize_run(path):
     history = DirectionHistory(path, limit=None)
-    if not (path / "events.jsonl").is_symlink():
+    if (path / "events.jsonl").is_symlink():
+        history.read_warning = "The run's proposal records are a link rather than a local file."
+    else:
         history.refresh()
 
     audit = {}
@@ -56,15 +60,15 @@ def summarize_run(path):
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
 
-    threshold = history.threshold
     return {
-        "layer": history.layer if type(history.layer) is int else None,
-        "threshold": threshold if type(threshold) in (int, float) and math.isfinite(threshold) else None,
+        "layer": history.layer,
+        "threshold": history.threshold,
         "arms": {key: {"label": ARM_LABELS[key], "proposals": [
             {"round": event["round"], "angle": proposal_angle(event), "released": event["accepted"] is True}
             for event in proposals if type(event.get("round")) is int and event["round"] > 0
         ]} for key, proposals in history.proposals.items()},
         "audit": audit,
+        "warning": history.warning,
     }
 
 
@@ -72,16 +76,28 @@ def handler(root):
     class PresentationHandler(BaseHTTPRequestHandler):
         def do_GET(self):
             port = self.server.server_port
-            if self.headers.get("Host", "").lower() not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
+            hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+            if port == 80:
+                hosts.update(("127.0.0.1", "localhost"))
+            if self.headers.get("Host", "").lower() not in hosts:
                 self.send_error(403)
                 return
             request = urlsplit(self.path)
             if request.path in PAGES:
                 filename, content_type = PAGES[request.path]
-                self.respond((ASSETS / filename).read_bytes(), content_type)
+                try:
+                    body = (ASSETS / filename).read_bytes()
+                except OSError:
+                    self.send_error(404, "Presentation asset missing. Check that the checkout is complete.")
+                    return
+                self.respond(body, content_type)
                 return
             if request.path == "/api/runs":
-                runs = run_catalog(root)
+                try:
+                    runs = run_catalog(root)
+                except OSError:
+                    self.respond(b'{"error":"Could not read the local runs directory."}', "application/json", status=503)
+                    return
                 requested = parse_qs(request.query).get("run", [None])[0]
                 selected = next((run for run in runs if run["id"] == requested), None) if requested else next(iter(runs), None)
                 data = summarize_run(root / selected["id"]) if selected else None
@@ -90,15 +106,18 @@ def handler(root):
                 return
             self.send_error(404)
 
-        def respond(self, body, media_type):
-            self.send_response(200)
+        def respond(self, body, media_type, status=200):
+            self.send_response(status)
             self.send_header("Content-Type", f"{media_type}; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
-            self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # A tab can close or cancel a poll while a response is in flight.
 
         def log_message(self, format, *args):
             pass  # The live plot polls; keep the launcher's terminal readable.
@@ -109,11 +128,25 @@ def handler(root):
 def serve(root, port, open_browser=True):
     if not 0 <= port <= 65535:
         raise ValueError("Choose a port between 0 and 65535.")
-    with ThreadingHTTPServer(("127.0.0.1", port), handler(root)) as server:
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), handler(root))
+    except OSError as error:
+        if error.errno == errno.EADDRINUSE or getattr(error, "winerror", None) == 10048:
+            raise ValueError(f"Port {port} is already in use. Stop the other server or run web --port 0 for a free port.") from error
+        raise
+    with server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"HOMEOSTASiS presentation: {url}\nPress Ctrl-C to stop.", flush=True)
         if open_browser:
-            Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+            def launch_browser():
+                try:
+                    if webbrowser.open(url):
+                        return
+                except (OSError, webbrowser.Error):
+                    pass
+                print(f"Could not open a browser automatically. Open {url} manually.", flush=True)
+
+            Thread(target=launch_browser, daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

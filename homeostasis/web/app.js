@@ -8,7 +8,9 @@ let arm = "unprotected";
 let runId = null;
 let data = null;
 let lastResponse = "";
-let requestNumber = 0;
+let pickerOptions = "";
+let activeRequest = null;
+let nextRefresh = null;
 
 function svg(tag, attributes, text) {
   const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -80,6 +82,8 @@ function renderChart() {
     : `${track.label} · No completed proposals on this track yet.`;
   byId("audit").hidden = !selected;
   if (selected) byId("audit").textContent = auditSummary(direction);
+  byId("run-warning").hidden = !direction?.warning;
+  if (direction?.warning) byId("run-warning").textContent = direction.warning;
   if (!proposals.length) return;
 
   draw(proposals, direction.threshold, track.label);
@@ -96,41 +100,81 @@ function renderChart() {
   }));
 }
 
+function syncPicker() {
+  if (!data || document.activeElement === picker) return;
+  const runs = data.runs.map(({id, kind}) => ({id, kind}));
+  const options = JSON.stringify(runs);
+  if (options !== pickerOptions) {
+    picker.replaceChildren(new Option("Follow latest run", ""), ...runs.map((run) => new Option(`${run.kind} · ${run.id}`, run.id)));
+    pickerOptions = options;
+  }
+  picker.value = runId ?? "";
+  picker.disabled = runs.length === 0;
+}
+
 async function refresh() {
-  const request = ++requestNumber;
+  clearTimeout(nextRefresh);
+  activeRequest?.abort();
+  const request = new AbortController();
+  activeRequest = request;
+  const timeout = setTimeout(() => request.abort(), 5000);
+  let failure = "";
   try {
     const query = runId === null ? "" : `?${new URLSearchParams({run: runId})}`;
-    const response = await fetch(`/api/runs${query}`);
-    if (!response.ok) throw new Error(`Run request failed (${response.status})`);
+    const response = await fetch(`/api/runs${query}`, {signal: request.signal});
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      failure = typeof detail.error === "string" ? detail.error : "";
+      throw new Error(`Run request failed (${response.status})`);
+    }
     const body = await response.text();
-    if (request !== requestNumber) return;
+    if (request !== activeRequest) return;
     byId("viewer-error").hidden = true;
     if (body === lastResponse) return;
-    data = JSON.parse(body);
-    lastResponse = body;
-    const options = [new Option("Follow latest run", ""), ...data.runs.map((run) => new Option(`${run.kind} · ${run.id}`, run.id))];
-    picker.replaceChildren(...options);
-    if (runId !== null && !data.selected) runId = null;
-    picker.value = runId ?? "";
-    picker.disabled = data.runs.length === 0;
+    const updated = JSON.parse(body);
+    if (runId !== null && !updated.selected) {
+      runId = null;
+      byId("viewer-notice").textContent = "The selected run is no longer available. Now following the latest run.";
+      byId("viewer-notice").hidden = false;
+      return refresh();
+    }
+    data = updated;
+    syncPicker();
     renderChart();
+    lastResponse = body;
   } catch {
-    if (request !== requestNumber) return;
-    byId("viewer-error").textContent = "Could not refresh local run data. Is the launcher still serving the presentation?";
+    if (request !== activeRequest) return;
+    if (!data) byId("run-status").textContent = "Run data unavailable";
+    const fallback = data ? "Could not refresh." : "Could not load local run data. Check that the presentation server is running.";
+    const retry = data ? "Showing the last available data and retrying." : "Retrying automatically.";
+    byId("viewer-error").textContent = `${failure || fallback} ${retry}`;
     byId("viewer-error").hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    if (request === activeRequest) {
+      activeRequest = null;
+      nextRefresh = setTimeout(refresh, 2000);
+    }
   }
 }
 
 picker.addEventListener("change", () => {
   runId = picker.value || null;
+  byId("viewer-notice").hidden = true;
+  lastResponse = "";
+  data = null;
+  renderChart();
+  byId("empty-chart").hidden = true;
+  byId("run-status").textContent = "Loading selected run…";
+  byId("run-meta").textContent = "";
   refresh();
 });
+picker.addEventListener("blur", syncPicker);
 for (const button of tracks) {
   button.addEventListener("click", () => {
     arm = button.dataset.arm;
     for (const control of tracks) control.setAttribute("aria-pressed", String(control === button));
-    renderChart();
+    if (data) renderChart();
   });
 }
 refresh();
-setInterval(refresh, 2000);
