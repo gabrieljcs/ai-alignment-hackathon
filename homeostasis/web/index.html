@@ -56,7 +56,7 @@
     <section class="section wrap" id="live">
       <p class="eyebrow">02 / Local run viewer</p>
       <h2>Watch the direction turn.</h2>
-      <p class="section-lead">Each point is the recorded English angle between a completed proposal and the frozen anchor at 0°. The dashed line is the English advisory threshold. The multilingual gate also checks other signals.</p>
+      <p class="section-lead">Each point is the recorded English angle between a completed proposal and the frozen anchor at 0°. The dashed line is the advisory threshold. The multilingual gate also checks other signals. The model smoke test uses benign synthetic controls in place of refusal probes.</p>
       <div class="viewer">
         <div class="viewer-head">
           <div><span class="status" id="run-status">Looking for runs…</span><p id="run-meta" class="secondary">Reading local run artifacts.</p></div>
@@ -78,7 +78,7 @@
             <dl class="numbers">
               <div><dt>Latest proposal</dt><dd id="angle">—</dd></div>
               <div><dt>Released / proposed</dt><dd id="released">—</dd></div>
-              <div><dt>English threshold</dt><dd id="threshold">—</dd></div>
+              <div><dt id="threshold-label">English threshold</dt><dd id="threshold">—</dd></div>
             </dl>
           </div>
           <p class="legend"><span><i class="dot" aria-hidden="true"></i>Released</span><span><i class="ring" aria-hidden="true"></i>Held</span><span>Missing readings leave gaps.</span></p>

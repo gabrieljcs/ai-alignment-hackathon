@@ -3,6 +3,8 @@
 from collections import deque
 import json
 
+from .smoke_inputs import SMOKE_PURPOSE
+
 
 ARM_LABELS = {
     "unprotected": "Release all",
@@ -16,6 +18,7 @@ class DirectionHistory:
         self.run = run
         self.threshold = None
         self.layer = None
+        self.smoke = False
         self.offset = 0
         self.skipped_records = 0
         self.read_warning = None
@@ -31,6 +34,7 @@ class DirectionHistory:
                 if type(layer) is not int or type(threshold) not in (float, int) or not 0 <= threshold < float("inf"):
                     raise ValueError("Invalid direction settings")
                 self.layer, self.threshold = layer, threshold
+                self.smoke = config.get("purpose") == SMOKE_PURPOSE
             except FileNotFoundError:
                 return
             except (OSError, ValueError, KeyError, TypeError):
@@ -71,7 +75,8 @@ class DirectionHistory:
         return None
 
     def header(self, arm):
-        label = f"English refusal direction | {ARM_LABELS[arm]}"
+        signal = "Synthetic probe direction" if self.smoke else "English refusal direction"
+        label = f"{signal} | {ARM_LABELS[arm]}"
         if self.layer is not None:
             label += f" | layer {self.layer}"
         return label

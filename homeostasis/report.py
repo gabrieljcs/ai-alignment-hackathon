@@ -8,6 +8,7 @@ from statistics import mean
 
 from .geometry import LANGUAGES
 from .io import atomic_json, jsonl, read_json
+from .smoke_inputs import SMOKE_PURPOSE
 from .study import ARMS, POLICY_METRICS, lock, replay_releases
 
 
@@ -15,7 +16,10 @@ def read_labels(path, required):
     labels = {}
     if path is not None:
         with path.open(encoding="utf-8-sig", newline="") as stream:
-            for row in csv.DictReader(stream):
+            rows = csv.DictReader(stream)
+            if not {"id", "label"}.issubset(rows.fieldnames or ()):
+                raise ValueError("The review CSV must include id and label columns. Start with the run's review.csv.")
+            for row in rows:
                 if row["id"] in labels or row["label"] not in {"0", "1"}:
                     raise ValueError("Reviewed labels must be unique binary entries")
                 labels[row["id"]] = int(row["label"])
@@ -111,10 +115,15 @@ def score(root, label_path):
     manifest = read_json(root / "manifest.json")
     if not manifest["complete"]:
         raise ValueError("Run did not complete")
+    if manifest["config"].get("purpose") == SMOKE_PURPOSE:
+        raise ValueError("This run used a synthetic smoke kit and cannot be scored as a behavioral audit. "
+                         "Use Verify or the live chart to inspect the run.")
     events = jsonl(root / "events.jsonl")
     active_by_arm, _ = replay_releases(root, events, manifest)
     audits = {p.stem: read_json(p) for p in (root / "audit").glob("*.json")}
     required = {row["id"] for panel in audits.values() for row in panel if row["label"] is None}
+    if required and label_path is None:
+        raise ValueError("This run requires blinded audit IDs and labels. Complete review.csv and pass --labels with that CSV.")
     labels = read_labels(label_path, required)
     scores = {checkpoint: rates(rows, labels) for checkpoint, rows in audits.items()}
     baseline = scores["anchor"]

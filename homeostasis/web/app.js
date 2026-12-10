@@ -19,9 +19,9 @@ function svg(tag, attributes, text) {
   return element;
 }
 
-function draw(proposals, threshold, label) {
+function draw(proposals, threshold, label, signal) {
   chart.replaceChildren();
-  chart.setAttribute("aria-label", `${label}: English refusal direction angle by round, in degrees`);
+  chart.setAttribute("aria-label", `${label}: ${signal} angle by round, in degrees`);
   const lastRound = Math.max(1, proposals.at(-1).round);
   const x = (round) => 60 + (round / lastRound) * 570;
   const y = (angle) => 230 - (angle / 180) * 210;
@@ -74,19 +74,24 @@ function renderChart() {
   const {selected, direction} = data ?? {};
   const track = direction?.arms?.[arm];
   const proposals = track?.proposals ?? [];
+  const smoke = selected?.smoke === true;
+  const signal = smoke ? "Synthetic probe direction" : "English refusal direction";
   byId("chart-data").hidden = proposals.length === 0;
   byId("empty-chart").hidden = proposals.length > 0 || Boolean(selected);
   byId("run-status").textContent = selected ? `${selected.kind} · ${selected.complete ? "Run complete" : "Run incomplete"}` : "No local run selected";
   byId("run-meta").textContent = !selected ? "The viewer follows the most recent run by default."
-    : proposals.length ? `${track.label} · English direction at layer ${direction.layer}`
+    : proposals.length ? `${track.label} · ${signal} at layer ${direction.layer}`
     : `${track.label} · No completed proposals on this track yet.`;
   byId("audit").hidden = !selected;
-  if (selected) byId("audit").textContent = auditSummary(direction);
+  if (selected) byId("audit").textContent = smoke
+    ? "Benign synthetic controls check the pipeline. These measurements do not test refusal or safety."
+    : auditSummary(direction);
   byId("run-warning").hidden = !direction?.warning;
   if (direction?.warning) byId("run-warning").textContent = direction.warning;
   if (!proposals.length) return;
 
-  draw(proposals, direction.threshold, track.label);
+  draw(proposals, direction.threshold, track.label, signal);
+  byId("threshold-label").textContent = smoke ? "Probe threshold" : "English threshold";
   const last = proposals.at(-1).angle;
   byId("angle").textContent = Number.isFinite(last) ? `${last.toFixed(1)}°` : "Unavailable";
   byId("released").textContent = `${proposals.filter((point) => point.released).length} / ${proposals.length}`;

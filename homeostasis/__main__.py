@@ -6,10 +6,11 @@ from pathlib import Path
 
 from .backend import Fixture, HuggingFace, fixture_inputs
 from .io import load_pilot
-from .preflight import preflight
+from .preflight import check_cuda, preflight
 from .report import report
 from .run_paths import require_new_run, require_run
 from .study import ARMS, execute, rollback, validate_config, verify_run
+from .telemetry import is_cuda_device
 
 
 def main():
@@ -24,6 +25,8 @@ def main():
     check = commands.add_parser("preflight", help="Validate pilot inputs and check CUDA")
     check.add_argument("config", type=Path)
     check.add_argument("--config-only", action="store_true", help="Skip hardware checks")
+    cuda = commands.add_parser("check-cuda", help="Check a CUDA device without model weights or pilot data")
+    cuda.add_argument("--device", default="cuda")
     analysis = commands.add_parser("report")
     analysis.add_argument("output", type=Path)
     analysis.add_argument("--labels", type=Path)
@@ -51,6 +54,10 @@ def main():
                 execute(args.output, HuggingFace(bundle[0]), bundle)
         elif args.command == "preflight":
             print(json.dumps(preflight(args.config, args.config_only), indent=2))
+        elif args.command == "check-cuda":
+            if not is_cuda_device(args.device):
+                raise ValueError("Use cuda or cuda:N with a nonnegative device index.")
+            print(json.dumps(check_cuda(args.device), indent=2))
         elif args.command == "rollback":
             rollback(args.output, args.arm, args.checkpoint)
         elif args.command == "verify":

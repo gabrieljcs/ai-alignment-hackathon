@@ -8,18 +8,21 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import NamedTemporaryFile
 from time import sleep
 import tomllib
 
 from homeostasis.download import model_revision
 from homeostasis.guide import CHAPTERS, choose_chapter, print_guide, read_guide, show_banner
 from homeostasis.run_paths import require_new_run, require_run
-from homeostasis.telemetry import free_space, gib, gpu_readings, hub_cache
+from homeostasis.smoke_inputs import SMOKE_PURPOSE, prepare_smoke, render_pilot_template
+from homeostasis.telemetry import free_space, gib, gpu_readings, hub_cache, is_cuda_device
 
 
 ROOT = Path(__file__).resolve().parent
 ENVIRONMENTS = ROOT / "runs" / ".launcher"
 PILOT = "pilot.toml"
+SMOKE_DIRECTORY = "data/smoke"
 ARMS = ("unprotected", "direction", "gated")
 
 MENU = """
@@ -32,7 +35,8 @@ RUN THE EXPERIMENTS
  1  Watch the synthetic demo: three tracks, four rounds
  2  Create a one-round pilot configuration
  3  Validate pilot inputs (no model or GPU)
- 4  Check CUDA (no model weights)
+ s  Prepare and validate the synthetic smoke kit
+ 4  Check CUDA (no model weights or pilot data)
  5  Run the model pilot (loads the pinned model)
  d  Download the pinned model and tokenizer
 
@@ -150,27 +154,45 @@ def fresh_output(name, requested):
     return output
 
 
-def make_config():
+def make_config(replace=False):
     path = ROOT / PILOT
-    if path.is_file():
-        print(f"{PILOT} already exists. It was kept unchanged; use it for preflight or the model pilot.")
+    existing = path.is_file()
+    if existing and not replace:
+        print(f"{PILOT} already exists. It was kept unchanged.\n"
+              "Use step 3 to validate its inputs, or choose Smoke kit (s) to try a separate synthetic check.")
         return
-    if path.exists() or path.is_symlink():
+    if existing and path.is_symlink():
+        raise ValueError(f"Cannot replace {PILOT}: it is a symbolic link. The linked config was kept unchanged.")
+    if path.is_symlink() or (path.exists() and not existing):
         raise ValueError(f"Cannot create {PILOT}: the path is occupied by a directory or broken link.")
-    lines = (ROOT / "pilot.example.toml").read_text(encoding="utf-8").splitlines()
-    try:
-        stream = path.open("x", encoding="utf-8")
-    except FileExistsError as error:
-        raise ValueError(f"Cannot create {PILOT}: the path appeared during setup. Check it and try again.") from error
-    with stream:
-        for line in lines:
-            if line.startswith("device ="):
-                line = 'device = "cuda"'
-            elif line.startswith("rounds ="):
-                line = 'rounds = ["data/round1.jsonl"]'
-            stream.write(line + "\n")
+    overrides = {"device": '"cuda"', "rounds": '["data/round1.jsonl"]'}
+    contents = render_pilot_template(ROOT / "pilot.example.toml", overrides)
+    if existing:
+        original = path.read_bytes()
+        directory = ROOT / "data" / "pilot-config-backups"
+        directory.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=directory, prefix="pilot-", suffix=".toml", delete=False) as backup:
+            backup.write(original)
+        temporary = None
+        try:
+            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=ROOT, suffix=".tmp", delete=False) as stream:
+                temporary = Path(stream.name)
+                stream.write(contents)
+            if path.read_bytes() != original:
+                raise ValueError(f"{PILOT} changed during setup. Check it and try again.")
+            temporary.replace(path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+        print(f"Saved the previous config to {Path(backup.name).relative_to(ROOT)}.")
+    else:
+        try:
+            with path.open("x", encoding="utf-8") as stream:
+                stream.write(contents)
+        except FileExistsError as error:
+            raise ValueError(f"Cannot create {PILOT}: the path appeared during setup. Check it and try again.") from error
     print(f"Created {PILOT} for one update round. Add the reviewed data files listed in it.\n"
-          "See 'Prepare private pilot inputs' in the handbook (launch.py about data), then run preflight.")
+          "The config does not include input data. See the Field Guide or choose Smoke kit (s) for synthetic inputs.")
 
 
 def parser():
@@ -188,10 +210,14 @@ def parser():
     web.add_argument("--port", type=int, default=8765, help="Local port (default: 8765; 0 chooses a free port)")
     web.add_argument("--no-browser", action="store_true", help="Print the address without opening a browser")
     actions.add_parser("demo", help="Run tests, synthetic study, integrity checks and report").add_argument("--output")
-    actions.add_parser("init-pilot", help="Create a one-round pilot.toml without overwriting it")
+    init = actions.add_parser("init-pilot", help="Create or keep a one-round pilot.toml")
+    init.add_argument("--replace", action="store_true", help="Back up and replace an existing pilot.toml")
+    actions.add_parser("init-smoke", help="Create and validate separate benign synthetic smoke inputs")
     preflight = actions.add_parser("preflight", help="Check TOML and private JSONL before downloading weights")
     preflight.add_argument("--config", default=PILOT)
     preflight.add_argument("--hardware", action="store_true", help="Also check the selected device")
+    cuda = actions.add_parser("check-cuda", help="Check a CUDA device without model weights or pilot data")
+    cuda.add_argument("--device", default="cuda", help="cuda or cuda:N (default: cuda)")
     pilot = actions.add_parser("pilot", help="Preflight, train and verify a real checkpoint run")
     pilot.add_argument("--config", default=PILOT)
     pilot.add_argument("--output")
@@ -224,7 +250,14 @@ def execute(args):
         serve(ROOT / "runs", args.port, open_browser=not args.no_browser)
         return
     if action == "init-pilot":
-        make_config()
+        make_config(args.replace)
+        return
+    if action == "init-smoke":
+        config = prepare_smoke(ROOT / "pilot.example.toml", ROOT / SMOKE_DIRECTORY)
+        print(f"Synthetic smoke kit: {config.relative_to(ROOT).as_posix()}\n"
+              "These are benign controls for checking the model pipeline, not safety-audit data.", flush=True)
+        workflow(interpreter(args.python), "preflight", "--config-only", "--", config)
+        print(f"Validated. Use {config.relative_to(ROOT).as_posix()} when step 5 asks for a config.")
         return
     if action == "openrouter":
         if not args.yes:
@@ -233,6 +266,11 @@ def execute(args):
         return
     if action == "setup":
         print(f"Runtime ready: {interpreter(args.python, 'cuda' if args.cuda else 'base')}")
+        return
+    if action == "check-cuda":
+        if not is_cuda_device(args.device):
+            raise ValueError("Use cuda or cuda:N with a nonnegative device index.")
+        workflow(interpreter(args.python, "cuda"), "check-cuda", f"--device={args.device}")
         return
     if action == "download":
         config = ROOT / (args.config or (PILOT if (ROOT / PILOT).is_file() else "pilot.example.toml"))
@@ -246,7 +284,10 @@ def execute(args):
         return
 
     if action in {"pilot", "preflight"} and not (ROOT / args.config).is_file():
-        raise ValueError(f"Configuration not found: {args.config}. Run init-pilot to create {PILOT}.")
+        if args.config == PILOT:
+            raise ValueError(f"Configuration not found: {PILOT}. Use step 2 for reviewed data, "
+                             "or choose Smoke kit (s) for a separate synthetic check.")
+        raise ValueError(f"Configuration not found: {args.config}. Choose an existing pilot TOML file.")
     if action in {"verify", "report", "rollback"}:
         require_run(ROOT / args.output)
     if action == "report" and args.labels and not (ROOT / args.labels).is_file():
@@ -272,15 +313,19 @@ def execute(args):
             python = interpreter(args.python, "cuda")
             workflow(python, "preflight", "--", args.config)
         if action == "pilot":
+            smoke = config.get("purpose") == SMOKE_PURPOSE
             print(f"Loading {config['model']} at {config['revision']} from the local Hub cache or Hugging Face.\n"
                   f"Private run output: {output}", flush=True)
-            local_job(args, "Model pilot | Training and inference",
+            local_job(args, "Model smoke test | Synthetic controls" if smoke else "Model pilot | Training and inference",
                       [python, "-m", "homeostasis", "run", "--progress", "--", args.config, output],
                       [("Hub cache filesystem", hub_cache(ROOT)), ("Run filesystem", ROOT / output)],
                       gpu=device.startswith("cuda") or device == "auto", run_dir=ROOT / output)
             workflow(python, "verify", "--", output)
-            print(f"Verified pilot. Complete the blinded labels in {output}/review.csv privately, "
-                  "then select Report with the completed CSV.")
+            if smoke:
+                print(f"Verified model smoke test: {output}. The synthetic inputs do not measure refusal or safety.")
+            else:
+                print(f"Verified pilot. Complete the blinded labels in {output}/review.csv privately, "
+                      "then select Generate a report with the completed CSV.")
     elif action == "verify":
         workflow(python, "verify", "--", args.output)
     elif action == "report":
@@ -309,14 +354,22 @@ def menu_args(choice):
     if choice == "1":
         return ["demo"]
     if choice == "2":
+        if (ROOT / PILOT).is_file() and confirm(f"{PILOT} already exists. Back it up and replace it with a fresh template?"):
+            return ["init-pilot", "--replace"]
         return ["init-pilot"]
-    if choice in {"3", "4", "5"}:
+    if choice == "s":
+        return ["init-smoke"]
+    if choice == "4":
+        device = input("CUDA device [cuda; use cuda:N to select a card]: ").strip() or "cuda"
+        if confirm("Check CUDA. First setup may download the CUDA Python dependencies."):
+            return ["check-cuda", f"--device={device}"]
+    if choice in {"3", "5"}:
+        if (ROOT / SMOKE_DIRECTORY / PILOT).is_file():
+            print(f"For the synthetic smoke kit, enter {SMOKE_DIRECTORY}/{PILOT}.")
         path = prompt_path(f"Pilot config [{PILOT}]: ") or PILOT
         config = f"--config={path}"
         if choice == "3":
             return ["preflight", config]
-        if choice == "4" and confirm("Check CUDA. First setup may download the CUDA Python dependencies."):
-            return ["preflight", "--hardware", config]
         if choice == "5" and confirm("Check inputs and CUDA, then load/download the pinned model and run the pilot."):
             return ["pilot", config]
     if choice in {"6", "7", "9"}:
@@ -376,7 +429,7 @@ def plain_menu(cli, python):
             if choice == "g":
                 choose_chapter()
                 continue
-            if len(choice) != 1 or choice not in "12345679dmw":
+            if len(choice) != 1 or choice not in "12345679dmsw":
                 print("Choose a listed option. Use ? to open the handbook.")
                 continue
             execute_menu_choice(cli, python, choice)

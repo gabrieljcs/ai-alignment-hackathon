@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from .direction_view import ARM_LABELS, DirectionHistory, proposal_angle
+from .smoke_inputs import SMOKE_PURPOSE
 
 
 ASSETS = Path(__file__).with_name("web")
@@ -34,7 +35,9 @@ def run_catalog(root):
             value = json.loads(manifest.read_text(encoding="utf-8"))
             backend = value.get("backend")
             if backend in BACKENDS:
-                item = {"id": path.name, "kind": BACKENDS[backend], "complete": value.get("complete") is True}
+                smoke = backend == "huggingface" and value.get("config", {}).get("purpose") == SMOKE_PURPOSE
+                kind = "Model smoke test" if smoke else BACKENDS[backend]
+                item = {"id": path.name, "kind": kind, "complete": value.get("complete") is True, "smoke": smoke}
                 runs.append((manifest.stat().st_mtime_ns, item))
         except (OSError, ValueError, TypeError, AttributeError):
             # Run directories can appear (or be removed) while the site is open.

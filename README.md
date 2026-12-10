@@ -36,7 +36,9 @@ Choose **Watch the synthetic demo** first. The live chart shows the angle betwee
 
 The launcher uses `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything.
 
-For a model pilot on a compatible NVIDIA GPU, choose **Create a one-round pilot config**, add the private JSONL files it lists, and choose **Run the model pilot**. The launcher checks the selected device before loading the pinned Qwen2.5-1.5B-Instruct tokenizer and weights. After training, complete the blinded `review.csv` privately and use **Generate a report** with the completed CSV.
+For a model pilot on a compatible NVIDIA GPU, choose **Prepare the pilot config** (step 2), add the private JSONL files it lists, and validate them in step 3 before running the pilot. If `pilot.toml` exists, you can keep it or explicitly replace it after backing it up under `data/pilot-config-backups/`. Replacing the config doesn't create or replace the input data. After training with reviewed inputs, complete `review.csv` privately and use **Generate a report**.
+
+**No reviewed inputs yet?** Press **`s`** to create and validate a separate smoke kit at `data/smoke/pilot.toml`. Select that config in step 5 to try a real model run using benign synthetic controls; your regular config and data stay separate. The smoke kit checks the model pipeline and cannot establish anything about refusal or safety.
 
 - **`d` — Download the pinned model.** Uses `pilot.toml` or falls back to `pilot.example.toml`. No training data or GPU needed. Shows per-file transfer speed and free space on the model-cache filesystem.
 - **`m` — Monitor NVIDIA GPUs.** Shows each detected card's name, temperature, used/total VRAM, and utilization. The pilot dashboard shows the same device-wide readings next to its training and inference stages. In the dashboard, **`g`** pages through cards if needed. Fields the driver can't provide display `N/A`.
@@ -47,6 +49,7 @@ The same steps are available from a shell. In PowerShell, replace `python3` with
 python3 launch.py demo
 python3 launch.py download
 python3 launch.py gpu --watch
+python3 launch.py check-cuda   # No model weights or pilot data required
 python3 launch.py init-pilot
 # Add the reviewed JSONL inputs before proceeding.
 python3 launch.py preflight
@@ -54,6 +57,8 @@ python3 launch.py pilot --output runs/pilot
 # After independent review:
 python3 launch.py report runs/pilot --labels reviewed.csv
 ```
+
+For a model smoke test instead: `python3 launch.py init-smoke`, then `python3 launch.py pilot --config data/smoke/pilot.toml`.
 
 Use `python3 launch.py --help` for separate setup, verification, and rollback commands.
 

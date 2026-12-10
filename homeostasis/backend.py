@@ -103,6 +103,8 @@ class HuggingFace:
 
         if isinstance(self.model, PeftModel):
             self.base = self.model.unload()
+            # PEFT removes the adapter modules but leaves this metadata on the base.
+            vars(self.base).pop("peft_config", None)
         self.model = self.base
         if checkpoint is not None:
             self.model = PeftModel.from_pretrained(self.base, checkpoint, is_trainable=training)

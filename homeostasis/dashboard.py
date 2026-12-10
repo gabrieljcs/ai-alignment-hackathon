@@ -98,7 +98,8 @@ def view(screen, title, process, disks, gpu, run_dir):
                     write(row, history.warning, curses.A_DIM)
                     row += 1
                 if history.threshold is not None:
-                    write(row, f"Anchor: 0 deg   * proposal   | English alarm: {history.threshold:g} deg   + both", curses.A_DIM)
+                    label = "Probe threshold" if history.smoke else "English alarm"
+                    write(row, f"Anchor: 0 deg   * proposal   | {label}: {history.threshold:g} deg   + both", curses.A_DIM)
                     row += 1
                 available = min(4, max(1, (rows - row - (7 if gpu else 4)) // 2))
                 for line in history.rows(arm, columns - 3, available):

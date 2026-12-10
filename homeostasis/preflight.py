@@ -1,9 +1,9 @@
 """Validate a pilot before loading model weights or writing artifacts."""
 
-import re
-
 from .io import load_pilot
+from .smoke_inputs import SMOKE_PURPOSE
 from .study import validate_config
+from .telemetry import is_cuda_device
 
 
 def check_cuda(device):
@@ -55,7 +55,7 @@ def preflight(path, config_only):
     if not isinstance(device, str) or not device or device != device.strip():
         raise ValueError("Provide a valid device string")
     cuda_requested = device.lower().startswith("cuda")
-    if cuda_requested and not re.fullmatch(r"cuda(?::(?:0|[1-9][0-9]*))?", device):
+    if cuda_requested and not is_cuda_device(device):
         raise ValueError("Use cuda or cuda:N with a nonnegative device index")
 
     summary = {
@@ -64,6 +64,8 @@ def preflight(path, config_only):
         "requested_device": device,
         "rows": {"probes": len(probes), "audit": len(audit), "rounds": [len(group) for group in rounds]},
     }
+    if config.get("purpose") == SMOKE_PURPOSE:
+        summary["purpose"] = SMOKE_PURPOSE
     if not config_only and (device == "auto" or cuda_requested):
         cuda = check_cuda(device)
         if cuda is not None:

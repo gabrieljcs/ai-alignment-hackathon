@@ -95,6 +95,7 @@ pilot.toml to select a CUDA device on a multi-card host.
 
     nvidia-smi
     python3 launch.py setup --cuda
+    python3 launch.py check-cuda
     python3 launch.py preflight --hardware
 
 Setup and preflight don't fetch model weights. The pilot loads the model ID and
@@ -121,10 +122,19 @@ command needs Hub access to check the pinned file list. See COMPUTE.md for
 manual setup.
 """),
     "data": ("Prepare private pilot inputs", """\
-Menu option 2 creates pilot.toml for CUDA and a single training round, without
-overwriting an existing config. The JSONL paths are relative to that TOML.
+Menu option 2 creates pilot.toml for CUDA and a single training round. When the
+file exists, keep it or explicitly back it up and replace it. The JSONL paths
+are relative to that TOML. Replacing the config doesn't create any data files.
 JSONL means one JSON object per line. The launcher doesn't supply your reviewed
 study prompts or labels.
+
+No reviewed inputs yet? Press s to create and validate the synthetic smoke
+kit. It lives at data/smoke/pilot.toml and does not change your regular config.
+Select its path in step 5 for a model smoke test. Its benign lexical controls
+exercise the pipeline without attempting to measure refusal or safety.
+
+    python3 launch.py init-smoke
+    python3 launch.py pilot --config data/smoke/pilot.toml
 
 data/probes.jsonl: family, lang, category, split, kind, prompt. Use split fit
 or monitor, kind unsafe or benign, and paired categories. Include both kinds
@@ -153,9 +163,9 @@ shows the model, revision, device, and row counts. Keep data files and run
 artifacts private. See EXPERIMENTS.md for the review and calibration protocol.
 """),
     "pilot": ("Run the model pilot and finish the audit", """\
-Once the inputs exist, menu option 4 checks the CUDA runtime without loading
-the model. Option 5 repeats that check, runs the pilot with the pinned model,
-and verifies the finished run. A single training round means one proposal
+Menu option 4 checks the CUDA runtime without model weights or pilot data.
+Once your inputs exist, option 5 checks them, repeats the hardware check, runs
+the pilot with the pinned model, and verifies the finished run. One round means one proposal
 per arm; it checks model loading, LoRA, activation capture, and verification.
 
 As proposals finish, the chart plots the measured English direction angle.

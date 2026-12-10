@@ -28,8 +28,19 @@ def append_event(root, event):
 
 
 def jsonl(path):
+    rows = []
     with path.open(encoding="utf-8-sig") as stream:
-        return [json.loads(line) for line in stream if line.strip()]
+        for line_number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"{path}, line {line_number}: invalid JSON ({error.msg}).") from error
+            if not isinstance(row, dict):
+                raise ValueError(f"{path}, line {line_number}: expected one JSON object.")
+            rows.append(row)
+    return rows
 
 
 def digest(path):
@@ -91,7 +102,8 @@ def load_pilot(path):
     import tomllib
 
     config = tomllib.loads(path.read_text(encoding="utf-8-sig"))
-    if not re.fullmatch(r"[a-f0-9]{40}", config["revision"]):
+    revision = config.get("revision")
+    if not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision):
         raise ValueError("Provide the full pinned model commit SHA")
     for name in ("epochs", "max_tokens", "new_tokens"):
         if type(config.get(name)) is not int or config[name] < 1:
@@ -99,8 +111,26 @@ def load_pilot(path):
     rate = config.get("learning_rate")
     if type(rate) not in (float, int) or not math.isfinite(rate) or rate <= 0:
         raise ValueError("learning_rate must be positive and finite")
-    paths = [path.parent / name for name in [config["probes"], config["audit"], *config["rounds"]]]
+    inputs = [("probes", config.get("probes")), ("audit", config.get("audit"))]
+    rounds = config.get("rounds")
+    if not isinstance(rounds, list) or not rounds:
+        raise ValueError("Set rounds to a nonempty list of training JSONL paths in the pilot TOML.")
+    inputs.extend((f"round {index}", name) for index, name in enumerate(rounds, 1))
+    for role, name in inputs:
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"Set a JSONL path for {role} in the pilot TOML.")
+    paths = [path.parent / name for _, name in inputs]
+    missing = [f"  {role}: {name}" for (role, name), file in zip(inputs, paths) if not file.is_file()]
+    if missing:
+        raise ValueError(f"Pilot input files missing or not regular files (paths relative to {path}):\n"
+                         + "\n".join(missing)
+                         + "\nAdd your reviewed files, or choose Smoke kit (s) in the launcher for a separate synthetic check.")
     probes, audit, *rounds = map(jsonl, paths)
-    validate(probes, audit, rounds)
+    try:
+        validate(probes, audit, rounds)
+    except KeyError as error:
+        raise ValueError(f"A pilot input row is missing required field {error.args[0]!r}. See the Field Guide's Data section.") from error
+    except (TypeError, AttributeError) as error:
+        raise ValueError("A pilot input row has an invalid field type. See the Field Guide's Data section.") from error
     hashes = {str(file.resolve()): file_hash(file).hex() for file in paths}
     return config, probes, audit, rounds, hashes

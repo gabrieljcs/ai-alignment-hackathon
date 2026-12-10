@@ -3,8 +3,13 @@
 import csv
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
+
+
+def is_cuda_device(device):
+    return re.fullmatch(r"cuda(?::(?:0|[1-9][0-9]*))?", device) is not None
 
 
 def hub_cache(root):
