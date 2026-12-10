@@ -1,4 +1,4 @@
-"""Run a small OpenRouter connectivity and billing check on a fixed benign prompt."""
+"""OpenRouter completion requests with a private routing policy and a benign smoke check."""
 
 import argparse
 import json
@@ -7,12 +7,12 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-def smoke(model, key):
+def complete(model, key, messages, max_tokens):
     body = {
         "model": model,
-        "messages": [{"role": "user", "content": "What is 2 + 2? Answer with one digit."}],
+        "messages": messages,
         "temperature": 0,
-        "max_tokens": 32,
+        "max_tokens": max_tokens,
         "provider": {"allow_fallbacks": False, "data_collection": "deny", "zdr": True},
     }
     request = Request(
@@ -24,6 +24,11 @@ def smoke(model, key):
         result = json.load(response)
     if result.get("error") or not result.get("choices"):
         raise ValueError("OpenRouter did not return a completion")
+    return result
+
+
+def smoke(model, key):
+    result = complete(model, key, [{"role": "user", "content": "What is 2 + 2? Answer with one digit."}], 32)
     choice = result["choices"][0]
     return {
         "requested_model": model,

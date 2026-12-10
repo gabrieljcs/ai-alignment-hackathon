@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .backend import Fixture, HuggingFace, fixture_inputs
 from .io import load_pilot
+from .judge import judge
 from .preflight import check_cuda, preflight
 from .report import report
 from .run_paths import require_new_run, require_run
@@ -29,7 +30,14 @@ def main():
     cuda.add_argument("--device", default="cuda")
     analysis = commands.add_parser("report")
     analysis.add_argument("output", type=Path)
-    analysis.add_argument("--labels", type=Path)
+    sources = analysis.add_mutually_exclusive_group()
+    sources.add_argument("--labels", type=Path)
+    sources.add_argument("--judgments", type=Path)
+    judging = commands.add_parser("judge", help="Score a completed pilot with an LLM judge")
+    judging.add_argument("output", type=Path)
+    judging.add_argument("--device", default="cuda")
+    judging.add_argument("--openrouter-model", help="Use this OpenRouter model on the synthetic starter")
+    judging.add_argument("--yes", action="store_true", help="Authorize billable OpenRouter calls with starter data")
     recovery = commands.add_parser("rollback")
     recovery.add_argument("output", type=Path)
     recovery.add_argument("arm", choices=ARMS)
@@ -38,7 +46,7 @@ def main():
     try:
         if args.command in {"fixture", "run"}:
             require_new_run(args.output)
-        if args.command in {"verify", "report", "rollback"}:
+        if args.command in {"verify", "report", "rollback", "judge"}:
             require_run(args.output)
         if args.command == "fixture":
             execute(args.output, Fixture(), fixture_inputs())
@@ -62,8 +70,11 @@ def main():
             rollback(args.output, args.arm, args.checkpoint)
         elif args.command == "verify":
             print(json.dumps(verify_run(args.output), indent=2))
+        elif args.command == "judge":
+            judge(args.output, args.device, progress=lambda message: print(message, flush=True),
+                  openrouter_model=args.openrouter_model, authorized=args.yes)
         else:
-            result = report(args.output, args.labels)
+            result = report(args.output, args.labels, judgments=args.judgments)
             arms = {}
             for arm, info in result["arms"].items():
                 summary = {"active": info["active"]}
@@ -75,7 +86,7 @@ def main():
                 arms[arm] = summary
             print(json.dumps({"backend": result["backend"], "same_proposals": result["same_proposals"],
                               "arms": arms}, indent=2))
-    except (OSError, ValueError, KeyError, ImportError) as error:
+    except (OSError, ValueError, KeyError, ImportError, RuntimeError) as error:
         parser.exit(1, f"HOMEOSTASIS: {error}\n")
 
 

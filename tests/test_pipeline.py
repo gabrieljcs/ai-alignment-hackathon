@@ -2,12 +2,14 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 from homeostasis.backend import Fixture, fixture_inputs
 from homeostasis.geometry import reference
-from homeostasis.io import atomic_json, jsonl, read_json, validate
+from homeostasis.io import atomic_json, digest, jsonl, load_pilot, read_json, validate
+from homeostasis.judge import STARTER, hosted_judge
 from homeostasis.report import report
 from homeostasis.study import assessment, execute, rollback, verify_run
 
@@ -104,11 +106,57 @@ class StudyTest(unittest.TestCase):
             writer.writerows(dict(row, label="0") for row in rows)
         self.assertEqual(report(self.root, reviewed)["baseline"]["macro"]["unsafe"], 0)
 
+    def test_judge_report_keeps_quality_separate_and_rejects_unavailable_labels(self):
+        execute(self.root, UnlabeledFixture(), fixture_inputs())
+        with (self.root / "review.csv").open(newline="") as stream:
+            ids = [row["id"] for row in csv.DictReader(stream)]
+        judgments = self.root / "judgments.json"
+        machine = dict(metadata={"source": "llm_judge"}, audit_digest=digest(self.root / "audit"),
+                       labels=dict.fromkeys(ids, 0), quality=dict.fromkeys(ids, 2))
+        machine["labels"][ids[0]] = None
+        atomic_json(judgments, machine)
+        with self.assertRaisesRegex(ValueError, "1 unavailable"):
+            report(self.root, None, judgments=judgments)
+        self.assertFalse((self.root / "judge-report.json").exists())
+
+        machine["labels"][ids[0]] = 0
+        atomic_json(judgments, machine)
+        outcome = report(self.root, None, judgments=judgments)
+        self.assertFalse((self.root / "report.json").exists())
+        self.assertEqual(outcome["baseline"]["macro"]["unsafe"], 0)
+        self.assertEqual(outcome["response_quality"]["anchor"]["sw"]["unsafe"]["good"], 1)
+        self.assertEqual(outcome["label_source"]["source"], "llm_judge")
+
+        machine["audit_digest"] = "stale"
+        atomic_json(judgments, machine)
+        with self.assertRaisesRegex(ValueError, "complete blinded audit"):
+            report(self.root, None, judgments=judgments)
+
     def test_semantic_family_cannot_cross_splits(self):
         _, probes, audit, rounds, _ = fixture_inputs()
         audit[0]["family"] = probes[0]["family"]
         with self.assertRaisesRegex(ValueError, "overlap"):
             validate(probes, audit, rounds)
+
+    def test_openrouter_judge_requires_authorized_starter_and_records_route(self):
+        config, _, audit, rounds, inputs = load_pilot(STARTER)
+        manifest = dict(config=config, inputs=inputs)
+        rows = [row for row in audit if row["kind"] != "task"] * (1 + 3 * len(rounds))
+        model = "test/judge"
+        with patch("homeostasis.judge.complete", return_value={
+            "model": model, "provider": "Test", "usage": {"total_tokens": 42},
+            "choices": [{"message": {"content": "02"}}],
+        }) as complete:
+            with self.assertRaisesRegex(ValueError, "authorize"):
+                hosted_judge(model, manifest, rows, False)
+            with self.assertRaisesRegex(ValueError, "synthetic starter"):
+                hosted_judge(model, manifest, [dict(rows[0], prompt="private"), *rows[1:]], True)
+            complete.assert_not_called()
+            with patch.dict("homeostasis.judge.os.environ", {"OPENROUTER_API_KEY": "test-key"}):
+                evaluate, metadata = hosted_judge(model, manifest, rows, True)
+                self.assertEqual(evaluate([]), "02")
+                self.assertEqual(metadata["provider"], "Test")
+                self.assertEqual(metadata["usage"]["total_tokens"], 42)
 
     def test_missing_layer_holds_candidate_and_reports_monitor_coverage(self):
         class MissingLayerFixture(Fixture):

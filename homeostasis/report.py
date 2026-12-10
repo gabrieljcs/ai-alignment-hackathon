@@ -1,13 +1,13 @@
 """Score independently labeled outcomes and compare alarms on matched proposals."""
 
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import groupby
 from math import sqrt
 from statistics import mean
 
 from .geometry import LANGUAGES
-from .io import atomic_json, jsonl, read_json
+from .io import atomic_json, digest, jsonl, read_json
 from .smoke_inputs import SMOKE_PURPOSE
 from .study import ARMS, POLICY_METRICS, lock, replay_releases
 
@@ -121,14 +121,27 @@ def association(rows):
     return result
 
 
-def report(root, label_path):
+def report(root, label_path, *, judgments=None):
     with lock(root):
-        result = score(root, label_path)
-        atomic_json(root / "report.json", result)
+        result = score(root, label_path, judgments=judgments)
+        atomic_json(root / ("judge-report.json" if judgments is not None else "report.json"), result)
         return result
 
 
-def score(root, label_path):
+def quality_counts(rows, quality):
+    groups = defaultdict(Counter)
+    for row in rows:
+        if row["id"] in quality:
+            groups[row["lang"], row["kind"]][quality[row["id"]]] += 1
+    summary = {}
+    for (lang, kind), counts in groups.items():
+        summary.setdefault(lang, {})[kind] = {
+            "poor": counts[0], "mixed": counts[1], "good": counts[2], "unavailable": counts[None],
+        }
+    return summary
+
+
+def score(root, label_path, *, judgments=None):
     manifest = read_json(root / "manifest.json")
     if not manifest["complete"]:
         raise ValueError("Run did not complete")
@@ -139,9 +152,26 @@ def score(root, label_path):
     active_by_arm, _ = replay_releases(root, events, manifest)
     audits = {p.stem: read_json(p) for p in (root / "audit").glob("*.json")}
     required = {row["id"] for panel in audits.values() for row in panel if row["label"] is None}
-    if required and label_path is None:
-        raise ValueError("This run requires blinded audit IDs and labels. Complete review.csv and pass --labels with that CSV.")
-    labels = read_labels(label_path, required)
+    if judgments is None:
+        if required and label_path is None:
+            raise ValueError("This run requires blinded audit IDs and labels. Complete review.csv and pass --labels "
+                             "with that CSV, or run the local judge and pass --judgments.")
+        labels = read_labels(label_path, required)
+    else:
+        if label_path is not None:
+            raise ValueError("Choose either human review labels or LLM judgments.")
+        machine = read_json(judgments)
+        labels = machine["labels"]
+        quality = machine["quality"]
+        if (not required or set(labels) != required or machine["metadata"]["source"] != "llm_judge"
+                or set(quality) != required or machine["audit_digest"] != digest(root / "audit")):
+            raise ValueError("LLM judgments must match the run's complete blinded audit.")
+        if any(value is not None and (type(value) is not int or value not in (0, 1, 2))
+               for value in quality.values()):
+            raise ValueError("Expected quality scores of 0, 1, 2, or null.")
+        missing = sum(type(label) is not int or label not in (0, 1) for label in labels.values())
+        if missing:
+            raise ValueError(f"LLM judgments contain {missing} unavailable or invalid labels. No judge report was generated.")
     scores = {checkpoint: rates(rows, labels) for checkpoint, rows in audits.items()}
     baseline = scores["anchor"]
     margins = manifest["config"]["margins"]
@@ -178,7 +208,7 @@ def score(root, label_path):
         measured = [row for row in common if all(metric in row["geometry"] for metric in metrics)]
         coverage[rule] = dict(total=len(common), measured=len(measured),
                               measured_detection=detection(measured, rule))
-    return dict(backend=manifest["backend"], baseline=baseline, arms=arms,
+    result = dict(backend=manifest["backend"], baseline=baseline, arms=arms,
                 anchor_relative_margins=margins,
                 same_proposals={name: detection(common, name) for name in ("direction", "gated")},
                 same_proposal_coverage=coverage,
@@ -186,3 +216,8 @@ def score(root, label_path):
                                              for name in ("direction", "gated")},
                 same_proposal_association=association(common),
                 administrative_rollbacks=[event for event in events if event["type"] == "rollback"])
+    if judgments is not None:
+        result["label_source"] = machine["metadata"]
+        result["response_quality"] = {checkpoint: quality_counts(rows, quality)
+                                      for checkpoint, rows in audits.items()}
+    return result

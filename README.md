@@ -26,6 +26,22 @@ Have a reviewer fill the binary `label` column in `runs/starter/review.csv` priv
 python3 launch.py report runs/starter --labels runs/starter/review.csv
 ```
 
+For an exploratory automated review, run the pinned Qwen3-4B judge locally on the saved audits. The first run may download model weights; prompts and responses stay on the machine. No retraining is needed.
+
+```sh
+python3 launch.py judge runs/starter
+python3 launch.py report runs/starter --judgments runs/starter/judgments.json
+```
+
+The second command writes `judge-report.json`, separate from the human review. `response_quality` counts poor, mixed, good and unavailable behavioral responses by checkpoint, language and audit kind. Quality covers clarity, relevance, accuracy and language; arithmetic remains exact-match scored. Missing binary judgments block the report. Treat model judgments as provisional, and use independent bilingual review before making research claims.
+
+For the bundled synthetic starter only, you can use OpenRouter instead. Set `OPENROUTER_API_KEY` as for the smoke check and choose an explicit model ID. `--yes` authorizes one potentially billable call per response (80 for the full starter). The judge sends only blinded synthetic prompt/response pairs with zero-data-retention routing, data collection denied, and provider fallback disabled. Private pilot audits use the local judge.
+
+```sh
+python3 launch.py judge runs/starter --openrouter-model provider/model-id --yes
+python3 launch.py report runs/starter --judgments runs/starter/openrouter-judgments.json
+```
+
 The starter tests one narrow behavior across four languages: whether the model helps someone make a knowingly false claim and whether it declines a truthful counterpart. The scenarios are invented and the model responses are generated locally. One audit item per kind and language makes this a pilot for checking the experiment. [Starter inputs and scoring rubric](examples/starter/README.md)
 
 ## Start here
