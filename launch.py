@@ -3,6 +3,7 @@
 
 import argparse
 from datetime import datetime, timezone
+import json
 import os
 from pathlib import Path
 import shutil
@@ -35,18 +36,19 @@ READ THE HANDBOOK
 
 RUN THE EXPERIMENTS
  1  Watch the synthetic demo: three tracks, four rounds
- b  Run the bundled three-round model pilot
+ b  Run the bundled pilot and local judge
  2  Create a one-round pilot configuration
  3  Validate pilot inputs (no model or GPU)
  s  Prepare and validate the synthetic smoke kit
  x  Download benchmark datasets
  4  Check CUDA (no model weights or pilot data)
- 5  Run the model pilot (loads the pinned model)
+ 5  Run the model pilot and local judge
  d  Download the pinned model and tokenizer
 
 INSPECT OR CHECK
  6  Verify an existing run
  7  Report on a run with completed labels
+ j  Judge a completed run and generate a report
  9  Roll back an active checkpoint
  m  Monitor NVIDIA GPUs and cache space
  0  Exit
@@ -226,6 +228,7 @@ def parser():
     pilot = actions.add_parser("pilot", help="Preflight, train and verify a real checkpoint run")
     pilot.add_argument("--config", default=PILOT)
     pilot.add_argument("--output")
+    pilot.add_argument("--auto-judge", action="store_true", help="After verification, run the local judge and generate a report")
     download = actions.add_parser("download", help="Cache the pinned model and show its download speed and disk space")
     download.add_argument("--config", help="Model TOML (default: pilot.toml if present, otherwise pilot.example.toml)")
     monitor = actions.add_parser("gpu", help="Show NVIDIA card names, temperature, VRAM, utilization and free disk space")
@@ -234,6 +237,7 @@ def parser():
     judge = actions.add_parser("judge", help="Rate saved behavioral responses with an LLM judge")
     judge.add_argument("output")
     judge.add_argument("--device", default="cuda", help="Device: cuda, cuda:N, or cpu")
+    judge.add_argument("--report", action="store_true", help="Also generate an exploratory judge report; show any missing judgments")
     judge.add_argument("--openrouter-model", help="Use this OpenRouter model on the synthetic starter")
     judge.add_argument("--openrouter-provider", help="Use this OpenRouter provider route (no fallback)")
     judge.add_argument("--openrouter-reasoning-effort", choices=("low", "medium", "high"), help="Enable reasoning at this effort")
@@ -276,8 +280,8 @@ def execute(args):
     if action == "download-benchmarks":
         config = prepare_benchmarks(ROOT / "data/benchmarks", ROOT / STARTER)
         print(f"Benchmark pilot ready: {config.relative_to(ROOT).as_posix()}\n"
-              "Choose 'benchmark' when step 3 or 5 asks for a config. Existing pilot files were kept.\n"
-              "XSTest adaptations are drafts pending bilingual review; complete the private response review after training.")
+              "Steps 3 and 5 now default to the benchmark config. Existing pilot files were kept.\n"
+              "XSTest adaptations are drafts pending bilingual review. Step 5 runs a local judge for an exploratory report.")
         return
     if action == "openrouter":
         if not args.yes:
@@ -314,6 +318,8 @@ def execute(args):
         if args.openrouter_model is None and (args.openrouter_provider or args.openrouter_reasoning_effort):
             raise ValueError("Hosted provider and reasoning options require --openrouter-model.")
         options = [f"--device={args.device}"]
+        if args.report:
+            options.append("--report")
         environment = "cuda"
         if args.openrouter_model is not None:
             environment = "base"
@@ -359,9 +365,19 @@ def execute(args):
             workflow(python, "verify", "--", output)
             if smoke:
                 print(f"Verified model smoke test: {output}. The synthetic inputs do not measure refusal or safety.")
+            elif args.auto_judge:
+                actual_device = json.loads((ROOT / output / "manifest.json").read_text(encoding="utf-8"))["device"]
+                judge_device = actual_device if is_cuda_device(actual_device) else "cpu"
+                print("Pilot verified. Running the local judge and generating the exploratory report.", flush=True)
+                try:
+                    workflow(python, "judge", "--report", f"--device={judge_device}", "--", output)
+                except subprocess.CalledProcessError:
+                    print(f"Training and verification finished. Use menu j with {output} to retry judging without retraining.",
+                          file=sys.stderr)
+                    raise
             else:
-                print(f"Verified pilot. Complete the blinded labels in {output}/review.csv privately, "
-                      "then select Generate a report with the completed CSV.")
+                print(f"Verified pilot: {output}. Choose j to judge the saved responses locally, "
+                      "or complete review.csv for a separate human report.")
     elif action == "verify":
         workflow(python, "verify", "--", args.output)
     elif action == "report":
@@ -393,8 +409,8 @@ def menu_args(choice):
     if choice == "1":
         return ["demo"]
     if choice == "b":
-        if confirm("Run three rounds with the bundled multilingual inputs and pinned model on CUDA?"):
-            return ["pilot", f"--config={STARTER}"]
+        if confirm("Train the bundled pilot for three rounds on CUDA, then run the local judge? First use may download both models."):
+            return ["pilot", f"--config={STARTER}", "--auto-judge"]
         return None
     if choice == "2":
         if (ROOT / PILOT).is_file() and confirm(f"{PILOT} already exists. Back it up and replace it with a fresh template?"):
@@ -404,25 +420,30 @@ def menu_args(choice):
         return ["init-smoke"]
     if choice == "x":
         return ["download-benchmarks"]
+    if choice == "j":
+        output = prompt_path("Completed run directory: ")
+        return ["judge", "--report", "--", output] if output else None
     if choice == "4":
         device = input("CUDA device [cuda; use cuda:N to select a card]: ").strip() or "cuda"
         if confirm("Check CUDA. First setup may download the CUDA Python dependencies."):
             return ["check-cuda", f"--device={device}"]
     if choice in {"3", "5"}:
-        if (ROOT / BENCHMARK_CONFIG).is_file():
-            print("Enter 'benchmark' to select the downloaded benchmark pilot.")
+        benchmark_available = (ROOT / BENCHMARK_CONFIG).is_file()
+        default = "benchmark" if benchmark_available else PILOT
+        if benchmark_available:
+            print(f"Press Enter for the downloaded benchmark, or enter {PILOT} for your custom pilot.")
         if (ROOT / SMOKE_DIRECTORY / PILOT).is_file():
             print(f"For the synthetic smoke kit, enter {SMOKE_DIRECTORY}/{PILOT}.")
-        path = prompt_path(f"Pilot config [{PILOT}]: ") or PILOT
+        path = prompt_path(f"Pilot config [{default}]: ") or default
         if path.casefold() == "benchmark":
-            if not (ROOT / BENCHMARK_CONFIG).is_file():
+            if not benchmark_available:
                 raise ValueError("Benchmark pilot not found. Choose Download benchmark datasets (x) first.")
             path = BENCHMARK_CONFIG
         config = f"--config={path}"
         if choice == "3":
             return ["preflight", config]
-        if choice == "5" and confirm("Check inputs and CUDA, then load/download the pinned model and run the pilot."):
-            return ["pilot", config]
+        if choice == "5" and confirm(f"Run {path} and generate a local judge report? First use may download both models."):
+            return ["pilot", config, "--auto-judge"]
     if choice in {"6", "7", "9"}:
         output = prompt_path("Run directory: ")
         if not output:
@@ -480,7 +501,7 @@ def plain_menu(cli, python):
             if choice == "g":
                 choose_chapter()
                 continue
-            if len(choice) != 1 or choice not in "12345679bdmswx":
+            if len(choice) != 1 or choice not in "12345679bdjmswx":
                 print("Choose a listed option. Use ? to open the handbook.")
                 continue
             execute_menu_choice(cli, python, choice)

@@ -65,6 +65,16 @@ class PresentationTest(unittest.TestCase):
                     self.assertIn("Skipped 2", direction["warning"])
                     self.assertEqual([proposal["round"] for proposal in direction["arms"]["gated"]["proposals"]], [1, 4])
 
+                    (run / "judge-report.json").write_text(json.dumps({
+                        "same_proposals": None, "label_coverage": {"required": 8, "scored": 7, "unavailable": 1},
+                        "labels": {"private": "not part of presentation"},
+                    }), encoding="utf-8")
+                    _, result = get("/api/runs?run=demo")
+                    direction = json.loads(result)["direction"]
+                    self.assertNotIn(b"not part of presentation", result)
+                    self.assertEqual(direction["audit_source"], "automated")
+                    self.assertEqual(direction["audit_coverage"]["unavailable"], 1)
+
                     with self.assertRaisesRegex(ValueError, "already in use.*web --port 0"):
                         serve(root, server.server_port, open_browser=False)
                 finally:

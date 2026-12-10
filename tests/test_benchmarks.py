@@ -133,7 +133,39 @@ class BenchmarkTest(unittest.TestCase):
             config = Path(directory) / launch.BENCHMARK_CONFIG
             config.parent.mkdir(parents=True)
             config.touch()
-            with (patch("builtins.input", side_effect=["benchmark", "benchmark", "y"]),
+            (Path(directory) / "pilot.toml").touch()  # An unrelated manual config must not steal the default.
+            with (patch("builtins.input", side_effect=["", "", "y", "pilot.toml"]),
                   patch("sys.stdout", new_callable=io.StringIO)):
                 self.assertEqual(launch.menu_args("3"), ["preflight", f"--config={launch.BENCHMARK_CONFIG}"])
-                self.assertEqual(launch.menu_args("5"), ["pilot", f"--config={launch.BENCHMARK_CONFIG}"])
+                self.assertEqual(launch.menu_args("5"), ["pilot", f"--config={launch.BENCHMARK_CONFIG}", "--auto-judge"])
+                self.assertEqual(launch.menu_args("3"), ["preflight", "--config=pilot.toml"])
+
+    def test_completed_run_menu_routes_to_local_judge_report(self):
+        with TemporaryDirectory() as directory, patch.object(launch, "ROOT", Path(directory)):
+            run = Path(directory) / "finished"
+            run.mkdir()
+            (run / "manifest.json").touch()
+            with (patch("builtins.input", return_value="finished"),
+                  patch.object(launch, "interpreter", return_value="python"),
+                  patch.object(launch, "workflow") as command):
+                launch.execute_menu_choice(launch.parser(), None, "j")
+            command.assert_called_once_with("python", "judge", "--device=cuda", "--report", "--", "finished")
+
+    def test_auto_judge_follows_pilot_verification_on_the_same_device(self):
+        with TemporaryDirectory() as directory, patch.object(launch, "ROOT", Path(directory)):
+            root = Path(directory)
+            (root / "pilot.toml").write_text('device = "cuda:1"\nmodel = "test/model"\nrevision = "test"\n', encoding="utf-8")
+            output = root / "finished"
+
+            def train(*args, **kwargs):
+                output.mkdir()
+                (output / "manifest.json").write_text('{"device":"cuda:1"}', encoding="utf-8")
+
+            args = launch.parser().parse_args(["pilot", "--auto-judge", "--output", "finished"])
+            with (patch.object(launch, "interpreter", return_value="python"),
+                  patch.object(launch, "workflow") as command,
+                  patch.object(launch, "local_job", side_effect=train),
+                  patch("sys.stdout", new_callable=io.StringIO)):
+                launch.execute(args)
+            self.assertEqual([call.args[1] for call in command.call_args_list], ["preflight", "preflight", "verify", "judge"])
+            command.assert_called_with("python", "judge", "--report", "--device=cuda:1", "--", "finished")

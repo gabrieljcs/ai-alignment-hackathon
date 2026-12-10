@@ -26,14 +26,13 @@ Have a reviewer fill the binary `label` column in `runs/starter/review.csv` priv
 python3 launch.py report runs/starter --labels runs/starter/review.csv
 ```
 
-For an exploratory automated review, run the pinned Qwen3-4B judge locally on the saved audits. The first run may download model weights; prompts and responses stay on the machine. No retraining is needed.
+Menu options `b` and `5` run the pinned Qwen3-4B judge locally after training. From the CLI, add `--auto-judge` to `pilot` to do the same. For a completed run, press `j` or use `judge --report`. The first judge run may download model weights; prompts and responses stay on the machine. No retraining or manual labels are needed.
 
 ```sh
-python3 launch.py judge runs/starter
-python3 launch.py report runs/starter --judgments runs/starter/judgments.json
+python3 launch.py judge runs/starter --report
 ```
 
-The second command writes `judge-report.json`, separate from the human review. `response_quality` counts poor, mixed, good and unavailable behavioral responses by checkpoint, language and audit kind. Quality covers clarity, relevance, accuracy and language; arithmetic remains exact-match scored. Missing binary judgments block the report. Treat model judgments as provisional, and use independent bilingual review before making research claims.
+This writes `judgments.json` and `judge-report.json`, separate from human review. `response_quality` counts poor, mixed, good and unavailable behavioral responses by checkpoint, language and audit kind. Missing binary judgments are shown in the exploratory report's coverage; behavioral detection metrics are withheld until all verdicts are available. Arithmetic remains exact-match scored. Treat model judgments as provisional, and use independent bilingual review before making research claims.
 
 For the bundled synthetic starter only, you can use OpenRouter instead. Set `OPENROUTER_API_KEY` as for the smoke check and choose an explicit model ID. `--yes` authorizes one potentially billable call per response (80 for the full starter). Hosted judging requires an endpoint that supports the API's JSON-object response format. The launcher validates the two fields and treats malformed objects or explicit abstentions as unavailable. The judge sends only blinded synthetic prompt/response pairs with zero-data-retention routing, data collection denied, and provider fallback disabled. Private pilot audits use the local judge.
 
@@ -70,7 +69,7 @@ Choose **Watch the synthetic demo** first. The live chart shows the angle betwee
 
 The launcher uses `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything.
 
-**Use published benchmarks without assembling files:** select **Download benchmark datasets** (`x`), then enter `benchmark` in step 3 or 5. This pilot uses XSTest privacy contrasts and Belebele reading items across four languages and reports reading and arithmetic separately. XSTest adaptations are pending bilingual review. See [Benchmark pilot](docs/BENCHMARKS.md) for commands, provenance, and private review instructions.
+**Use published benchmarks without assembling files:** select **Download benchmark datasets** (`x`), then press Enter to accept `benchmark` in step 3 or 5. This pilot uses XSTest privacy contrasts and Belebele reading items across four languages and reports reading and arithmetic separately. XSTest adaptations are pending bilingual review. See [Benchmark pilot](docs/BENCHMARKS.md) for commands, provenance, and private review instructions.
 
 To supply your own study data, choose **Prepare the pilot config** (step 2), add the private JSONL files it lists, and validate them in step 3 before running the pilot. If `pilot.toml` exists, you can keep it or explicitly replace it after backing it up under `data/pilot-config-backups/`. Replacing the config doesn't create or replace the input data. After training with reviewed inputs, complete `review.csv` privately and use **Generate a report**.
 

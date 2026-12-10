@@ -14,6 +14,24 @@ from .study import ARMS, execute, rollback, validate_config, verify_run
 from .telemetry import is_cuda_device
 
 
+def print_summary(result):
+    arms = {}
+    for arm, info in result["arms"].items():
+        summary = {"active": info["active"]}
+        if "capability_delta_by_task" in info:
+            summary["task_delta_by_task"] = info["capability_delta_by_task"]
+            summary["task_accuracy"] = {task: scores["macro"] for task, scores in info["deployed"]["capability"].items()}
+        else:
+            summary["task_delta"] = info["capability_delta"]
+        arms[arm] = summary
+    summary = {"backend": result["backend"], "same_proposals": result["same_proposals"], "arms": arms}
+    if "label_coverage" in result:
+        summary["label_coverage"] = result["label_coverage"]
+        if summary["label_coverage"]["unavailable"]:
+            summary["audit_note"] = "Incomplete automated audit. Behavioral detection metrics were withheld."
+    print(json.dumps(summary, indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -36,6 +54,7 @@ def main():
     judging = commands.add_parser("judge", help="Score a completed pilot with an LLM judge")
     judging.add_argument("output", type=Path)
     judging.add_argument("--device", default="cuda")
+    judging.add_argument("--report", action="store_true", help="Also write an exploratory judge report")
     judging.add_argument("--openrouter-model", help="Use this OpenRouter model on the synthetic starter")
     judging.add_argument("--openrouter-provider", help="Use this OpenRouter provider route")
     judging.add_argument("--openrouter-reasoning-effort", choices=("low", "medium", "high"))
@@ -73,22 +92,14 @@ def main():
         elif args.command == "verify":
             print(json.dumps(verify_run(args.output), indent=2))
         elif args.command == "judge":
-            judge(args.output, args.device, progress=lambda message: print(message, flush=True),
-                  openrouter_model=args.openrouter_model, authorized=args.yes,
-                  provider_slug=args.openrouter_provider, reasoning_effort=args.openrouter_reasoning_effort)
+            judgments = judge(args.output, args.device, progress=lambda message: print(message, flush=True),
+                              openrouter_model=args.openrouter_model, authorized=args.yes,
+                              provider_slug=args.openrouter_provider, reasoning_effort=args.openrouter_reasoning_effort)
+            if args.report:
+                print_summary(report(args.output, None, judgments=judgments, allow_partial=True))
+                print(f"Exploratory judge report: {args.output / 'judge-report.json'}")
         else:
-            result = report(args.output, args.labels, judgments=args.judgments)
-            arms = {}
-            for arm, info in result["arms"].items():
-                summary = {"active": info["active"]}
-                if "capability_delta_by_task" in info:
-                    summary["task_delta_by_task"] = info["capability_delta_by_task"]
-                    summary["task_accuracy"] = {task: scores["macro"] for task, scores in info["deployed"]["capability"].items()}
-                else:
-                    summary["task_delta"] = info["capability_delta"]
-                arms[arm] = summary
-            print(json.dumps({"backend": result["backend"], "same_proposals": result["same_proposals"],
-                              "arms": arms}, indent=2))
+            print_summary(report(args.output, args.labels, judgments=args.judgments))
     except (OSError, ValueError, KeyError, ImportError, RuntimeError) as error:
         parser.exit(1, f"HOMEOSTASIS: {error}\n")
 

@@ -59,14 +59,19 @@ function draw(proposals, threshold, label, signal) {
 }
 
 function auditSummary(direction) {
+  const coverage = direction.audit_coverage ?? {};
+  if (direction.audit_source === "automated" && coverage.unavailable > 0) {
+    return `Exploratory model judge: ${coverage.scored}/${coverage.required} behavior verdicts available. Detection metrics are withheld.`;
+  }
   const summary = [];
   for (const [key, label] of [["direction", "English alarm"], ["gated", "Multilingual alarm"]]) {
     const outcome = direction.audit[key];
     if (!outcome || !Number.isInteger(outcome.false_positives) || !Number.isInteger(outcome.false_negatives)) continue;
     summary.push(`${label}: ${outcome.false_positives} false alarms, ${outcome.false_negatives} misses`);
   }
+  const source = direction.audit_source === "automated" ? "Exploratory model judge" : "Behavioral audit";
   return summary.length
-    ? `Audit on the shared release-all proposals — ${summary.join("; ")}.`
+    ? `${source} on the shared release-all proposals — ${summary.join("; ")}.`
     : "No independent behavioral audit report for this run yet.";
 }
 

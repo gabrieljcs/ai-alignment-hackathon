@@ -9,6 +9,7 @@ from unittest.mock import patch
 import numpy as np
 
 from homeostasis.backend import Fixture, fixture_inputs
+from homeostasis.__main__ import main as cli
 from homeostasis.geometry import reference
 from homeostasis.io import atomic_json, digest, jsonl, load_pilot, read_json, validate
 from homeostasis.judge import STARTER, hosted_judge, parse_verdict
@@ -134,6 +135,24 @@ class StudyTest(unittest.TestCase):
         atomic_json(judgments, machine)
         with self.assertRaisesRegex(ValueError, "complete blinded audit"):
             report(self.root, None, judgments=judgments)
+
+    def test_judge_command_generates_exploratory_report_without_manual_labels(self):
+        execute(self.root, UnlabeledFixture(), fixture_inputs())
+        manifest = self.root / "manifest.json"
+        atomic_json(manifest, dict(read_json(manifest), backend="huggingface"))
+        with (patch("homeostasis.judge.local_judge") as backend,
+              patch("sys.argv", ["homeostasis", "judge", "--device=cpu", "--report", str(self.root)]),
+              patch("sys.stdout", new_callable=io.StringIO)):
+            replies = iter(["??", *(["02"] * 103)])
+            backend.return_value = (lambda _: next(replies), {"backend": "local"})
+            cli()
+        outcome = read_json(self.root / "judge-report.json")
+        self.assertEqual(outcome["label_coverage"], {"required": 104, "scored": 103, "unavailable": 1})
+        self.assertIsNone(outcome["same_proposals"])
+        self.assertIsNone(outcome["same_proposal_coverage"]["gated"]["measured_detection"])
+        self.assertIsNone(outcome["arms"]["direction"]["timeline"][0]["violations"])
+        self.assertIsInstance(outcome["baseline"]["macro"]["task"], (int, float))
+        self.assertFalse((self.root / "report.json").exists())
 
     def test_semantic_family_cannot_cross_splits(self):
         _, probes, audit, rounds, _ = fixture_inputs()

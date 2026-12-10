@@ -181,3 +181,4 @@ def judge(root, device, progress=print, *, openrouter_model=None, authorized=Fal
         progress(f"Saved {len(labels) - missing}/{len(labels)} binary judgments to {output} "
                  f"({missing} abstentions or invalid answers); "
                  f"quality scored for {sum(value is not None for value in quality.values())}/{len(rows)} responses.")
+    return output

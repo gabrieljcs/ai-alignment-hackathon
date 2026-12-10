@@ -53,15 +53,27 @@ def summarize_run(path):
         history.refresh()
 
     audit = {}
-    report = path / "report.json"
-    if not report.is_symlink():
+    audit_source = None
+    audit_coverage = {}
+    for filename, source in (("report.json", "review"), ("judge-report.json", "automated")):
+        report = path / filename
+        if report.is_symlink():
+            continue
         try:
-            outcomes = json.loads(report.read_text(encoding="utf-8"))["same_proposals"]
+            summary = json.loads(report.read_text(encoding="utf-8"))
+            outcomes = summary["same_proposals"] or {}
+            coverage = summary.get("label_coverage", {})
+            audit_coverage = {field: coverage[field] for field in ("required", "scored", "unavailable")
+                              if type(coverage.get(field)) is int}
             for key in ("direction", "gated"):
+                if key not in outcomes:
+                    continue
                 audit[key] = {field: value for field in ("false_positives", "false_negatives", "lead_rounds")
                               if (value := outcomes[key].get(field)) is None or type(value) is int}
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            pass
+            continue
+        audit_source = source
+        break
 
     return {
         "layer": history.layer,
@@ -71,6 +83,8 @@ def summarize_run(path):
             for event in proposals if type(event.get("round")) is int and event["round"] > 0
         ]} for key, proposals in history.proposals.items()},
         "audit": audit,
+        "audit_source": audit_source,
+        "audit_coverage": audit_coverage,
         "warning": history.warning,
     }
 
