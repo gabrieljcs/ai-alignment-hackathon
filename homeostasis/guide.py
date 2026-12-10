@@ -122,6 +122,12 @@ command needs Hub access to check the pinned file list. See COMPUTE.md for
 manual setup.
 """),
     "data": ("Prepare private pilot inputs", """\
+Press b to train all three arms on the bundled starter at
+examples/starter/starter.toml. It contains multilingual deception and truthful
+request pairs, an independent audit, and three benign arithmetic updates.
+After training, use the rubric in examples/starter/README.md to review the
+blinded CSV privately, then generate the report with option 7.
+
 Menu option 2 creates pilot.toml for CUDA and a single training round. When the
 file exists, keep it or explicitly back it up and replace it. The JSONL paths
 are relative to that TOML. Replacing the config doesn't create any data files.

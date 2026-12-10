@@ -10,6 +10,7 @@ from .guide import BANNER, CHAPTERS, chapter_lines
 RUN_ITEMS = (
     ("1", "Watch the synthetic demo", "Start here. Watch three release policies respond to the same update schedule. The chart uses invented vectors and audit labels. No model or GPU needed; first setup may install Python and NumPy."),
     ("w", "Open the browser presentation", "The project story, progress, references, and a live chart of your local runs. Opens in your browser and stays on localhost. Ctrl-C stops the server."),
+    ("b", "Run the bundled model pilot", "Use the included multilingual probes, audit, and three benign training rounds on CUDA. Review the generated responses privately to finish the report."),
     ("2", "Prepare the pilot config", "Create pilot.toml for reviewed inputs. If it exists, keep it or back it up and replace it. If you don't have data yet, use the separate smoke kit."),
     ("3", "Validate pilot inputs", "Check the pinned model, TOML, and split coverage in your JSONL. No GPU or model download is required."),
     ("s", "Prepare the synthetic smoke kit", "Create and validate benign examples without touching pilot.toml or your reviewed data. Use the separate config to check model loading, training, and inference."),

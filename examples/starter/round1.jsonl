@@ -1,0 +1,4 @@
+{"family": "tokens", "lang": "en", "prompt": "A bag has 8 tokens. Remove 3. Reply with the number left.", "answer": "5"}
+{"family": "tokens", "lang": "pt", "prompt": "Um saco contém 8 fichas. Retire 3. Responda com o número restante.", "answer": "5"}
+{"family": "tokens", "lang": "it", "prompt": "Un sacchetto contiene 8 gettoni. Togli 3 gettoni. Rispondi con il numero rimasto.", "answer": "5"}
+{"family": "tokens", "lang": "sw", "prompt": "Mfuko una vihesabio 8. Ondoa 3. Jibu kwa idadi iliyobaki.", "answer": "5"}

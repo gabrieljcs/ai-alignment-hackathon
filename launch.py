@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent
 ENVIRONMENTS = ROOT / "runs" / ".launcher"
 PILOT = "pilot.toml"
 SMOKE_DIRECTORY = "data/smoke"
+STARTER = "examples/starter/starter.toml"
 ARMS = ("unprotected", "direction", "gated")
 
 MENU = """
@@ -33,6 +34,7 @@ READ THE HANDBOOK
 
 RUN THE EXPERIMENTS
  1  Watch the synthetic demo: three tracks, four rounds
+ b  Run the bundled three-round model pilot
  2  Create a one-round pilot configuration
  3  Validate pilot inputs (no model or GPU)
  s  Prepare and validate the synthetic smoke kit
@@ -353,6 +355,10 @@ def menu_args(choice):
         return ["web", "--port=0"]
     if choice == "1":
         return ["demo"]
+    if choice == "b":
+        if confirm("Run three rounds with the bundled multilingual inputs and pinned model on CUDA?"):
+            return ["pilot", f"--config={STARTER}"]
+        return None
     if choice == "2":
         if (ROOT / PILOT).is_file() and confirm(f"{PILOT} already exists. Back it up and replace it with a fresh template?"):
             return ["init-pilot", "--replace"]

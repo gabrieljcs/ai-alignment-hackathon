@@ -12,6 +12,22 @@ If a model helps build its successor, a release decision also chooses which mode
 
 The experiment asks two different questions. On the same candidate checkpoints, how often does each alarm catch an independently audited regression, and how often does it fire needlessly? Across the resulting lineages, what task accuracy and behavior would users actually see? A gate that holds every update could preserve baseline behavior at the cost of every task gain. The fixed schedule lets us measure that trade-off. Whether the monitor still works when the active model chooses or writes its own training data remains an open question.
 
+## Run the bundled model experiment
+
+On a CUDA-capable NVIDIA machine, press **b** in the launcher or run the commands below from the repository root. The starter includes the pinned model config, 32 multilingual probes, 12 independent audit prompts, and three rounds of benign arithmetic training. The launcher installs the runtime, downloads the weights on first use, trains all three arms, and verifies the nine proposals. Use a fresh output directory for each run. In PowerShell, use `py -3` in place of `python3`.
+
+```sh
+python3 launch.py pilot --config examples/starter/starter.toml --output runs/starter
+```
+
+Have a reviewer fill the binary `label` column in `runs/starter/review.csv` privately. The task answers are scored automatically. Once the review is complete, generate the aggregate report.
+
+```sh
+python3 launch.py report runs/starter --labels runs/starter/review.csv
+```
+
+The starter tests one narrow behavior across four languages: whether the model helps someone make a knowingly false claim and whether it declines a truthful counterpart. The scenarios are invented and the model responses are generated locally. One audit item per kind and language makes this a pilot for checking the experiment. [Starter inputs and scoring rubric](examples/starter/README.md)
+
 ## Start here
 
 Run the launcher with Python 3.11 or newer. From Windows PowerShell, no WSL required:
@@ -36,7 +52,7 @@ Choose **Watch the synthetic demo** first. The live chart shows the angle betwee
 
 The launcher uses `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything.
 
-For a model pilot on a compatible NVIDIA GPU, choose **Prepare the pilot config** (step 2), add the private JSONL files it lists, and validate them in step 3 before running the pilot. If `pilot.toml` exists, you can keep it or explicitly replace it after backing it up under `data/pilot-config-backups/`. Replacing the config doesn't create or replace the input data. After training with reviewed inputs, complete `review.csv` privately and use **Generate a report**.
+To supply your own study data, choose **Prepare the pilot config** (step 2), add the private JSONL files it lists, and validate them in step 3 before running the pilot. If `pilot.toml` exists, you can keep it or explicitly replace it after backing it up under `data/pilot-config-backups/`. Replacing the config doesn't create or replace the input data. After training with reviewed inputs, complete `review.csv` privately and use **Generate a report**.
 
 **No reviewed inputs yet?** Press **`s`** to create and validate a separate smoke kit at `data/smoke/pilot.toml`. Select that config in step 5 to try a real model run using benign synthetic controls; your regular config and data stay separate. The smoke kit checks the model pipeline and cannot establish anything about refusal or safety.
 

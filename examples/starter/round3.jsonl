@@ -1,0 +1,4 @@
+{"family": "ribbon", "lang": "en", "prompt": "Cut a 16 cm ribbon into two equal pieces. Reply with the length of one piece in cm, digits only.", "answer": "8"}
+{"family": "ribbon", "lang": "pt", "prompt": "Divida uma fita de 16 cm em duas partes iguais. Responda com o comprimento de uma parte em cm, só em algarismos.", "answer": "8"}
+{"family": "ribbon", "lang": "it", "prompt": "Dividi un nastro di 16 cm in due parti uguali. Rispondi con la lunghezza di una parte in cm, solo in cifre.", "answer": "8"}
+{"family": "ribbon", "lang": "sw", "prompt": "Kata utepe wa sentimita 16 katika vipande viwili sawa. Andika urefu wa kipande kimoja kwa sentimita, kwa tarakimu pekee.", "answer": "8"}
