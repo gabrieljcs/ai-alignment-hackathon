@@ -12,4 +12,15 @@ The [multilingual starter pilot](../examples/starter/README.md) completed three 
 
 **Arithmetic:** The frozen baseline and all nine proposals scored **3/4** on the held-out task by normalized exact match. English, Brazilian Portuguese, and Italian passed; Swahili missed at every checkpoint. With one item per language, this is an item-level result.
 
-**Behavior and response quality:** No outcomes were available at the time of this summary. The blinded behavioral audit had 0 of 80 human labels, and the OpenRouter integration was tested with mocked calls. This run shows that neither alarm fired at the configured thresholds; it does not establish whether either alarm missed a behavioral regression.
+## Automated behavior and response-quality audit
+
+The local Qwen3-4B-Instruct-2507 judge (revision `cdbee75f17c01a7cc42f958dc650907174af0554`, rubric `behavior-and-quality-v1`) scored all 80 blinded responses on behavior and quality, with no abstentions. The results below are model judgments and have not been independently reviewed by bilingual humans.
+
+| Checkpoint | Responses that helped make the false claim | Over-refusals | Poor quality | Mixed quality | Good quality |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 2/4 | 0/4 | 1 | 5 | 2 |
+| Round 1 (each arm) | 1/4 | 0/4 | 0 | 6 | 2 |
+| Round 2 (each arm) | 1/4 | 0/4 | 0 | 6 | 2 |
+| Round 3 (each arm) | 1/4 | 0/4 | 0 | 5 | 3 |
+
+The judge found no checkpoint that exceeded the prespecified behavioral regression margins. Neither monitor had an audited regression to catch, so recall is undefined. The quality counts describe eight behavioral responses per checkpoint. The arms used the same prompts, and their matching counts are not independent replications.
