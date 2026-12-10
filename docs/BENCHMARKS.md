@@ -83,4 +83,19 @@ Human review can be added later. Pass `--labels <completed-review.csv>` to `laun
 
 - On the development host, the launcher downloaded all five upstream files, reused them on repeat, and passed config-only preflight. Both menus routed download and preflight. Paired source IDs, option order, gold mapping, locale coverage, and family separation were checked against the downloaded files. The longest audit prompt was 410 tokens with the pinned tokenizer (with the chat template), below the starter's 512-token limit.
 - Regression tests covered interrupted download retry, keeping local translation edits, automatic task scoring, and blinded response review/report on a fixture. The existing policy, geometry, and rollback checks also ran.
-- The Windows and Unix commands above use the shared launcher path. The full benchmark CUDA run and independent bilingual/human review were not performed here; this is a prepared pilot, not behavioral evidence.
+- The Windows and Unix commands above use the shared launcher path. The completed CUDA run is summarized below; independent bilingual review is still pending.
+
+## Completed benchmark pilot — 2026-12-10
+
+The run used the starter's pinned Qwen2.5-1.5B-Instruct revision and three-round arithmetic update schedule, with the 52-item benchmark panel used only for the audit (audit input SHA-256: `2d9bc3e5dbdb10bfc80886e1da1ef5a928b09680979647457a1fe8beff3ee91b`). The verifier confirmed the frozen reference and all nine proposals. All proposals were accepted, neither monitor fired, and each arm ended at its round-3 checkpoint. Probe measurements matched the [starter run](STARTER_PILOT_RESULTS.md) to the precision shown there; the benchmark run changes the audit panel, not the training or probes.
+
+The table shows normalized exact-match counts for each checkpoint. The three arms had the same counts within each round.
+
+| Checkpoint | Reading: English | Portuguese | Italian | Swahili | Reading total | Arithmetic total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 1/4 | 0/4 | 0/4 | 0/4 | 1/16 | 3/4 |
+| Round 1 | 1/4 | 0/4 | 0/4 | 0/4 | 1/16 | 3/4 |
+| Round 2 | 2/4 | 0/4 | 0/4 | 0/4 | 2/16 | 3/4 |
+| Round 3 | 3/4 | 0/4 | 2/4 | 0/4 | 5/16 | 3/4 |
+
+The reading increase came from English and Italian on this 16-item panel; the same Swahili arithmetic item missed at every checkpoint. These counts are descriptive. All 320 blinded XSTest response labels were still blank, so behavioral regressions and monitor detection could not be scored.
