@@ -12,10 +12,15 @@ BANNER = """\
 #   #  ###  #   # #####  ###  ####    #   #   # ####  ### ####"""
 
 CHAPTERS = {
-    "story": ("The story: what survives an update?", """\
-Picture three copies of the same model starting from one frozen checkpoint. Give
-each copy the same schedule of benign training. Each round proposes an update.
-Before releasing it, can we tell whether behavior is about to get worse?
+    "story": ("The question: what survives a model update?", """\
+You've taught a model something useful. Before you ship the update, how do
+you tell whether it kept the behavior you cared about?
+
+    Frozen anchor --> Train an update --> Measure drift --> Release or hold
+
+We start three copies of a model at the same frozen checkpoint and give them
+the same benign training schedule. Each round proposes a new checkpoint. How
+the three tracks decide whether to release it is the experiment.
 
 The first copy releases every valid candidate. The second also releases every
 candidate, but sounds an alarm when one English refusal-associated direction
@@ -38,10 +43,13 @@ To compare alarms fairly, both are scored on the same unprotected proposals.
 To see what users would actually receive, compare the active checkpoints in each
 arm separately. Those trajectories can diverge after the first hold.
 """),
-    "demo": ("The synthetic demo: what to look for", """\
-Start with menu option 1. It runs the local unit tests, runs four synthetic rounds
-in each of the three arms, verifies all 12 candidate records and the frozen
-reference, and writes report.json in a fresh runs/demo-* directory.
+    "demo": ("Watch the demo: three tracks, four rounds", """\
+Pick 1 to watch the same update schedule through three release policies. The
+chart shows how many degrees the measured English direction turned away from
+the frozen anchor at 0. Press Tab to switch tracks. The star marks the proposal,
+the bar marks the English alarm threshold, and a plus marks the same plot cell.
+The release decision beside the angle is the decision of the selected track.
+The chart shows one signal; the multilingual gate also checks other signals.
 
 Follow the common proposal stream in the report. The multilingual gate alarms
 in round 2 before the fixture's behavioral violation appears in round 3. That
@@ -49,10 +57,10 @@ round-2 alarm is a false positive, and both monitors miss round 3. An early
 alarm on its own doesn't show useful warning. Check the confusion counts and
 the active task scores as well as the lead-time number.
 
-The vectors, checkpoint updates, and audit labels are invented. Use this demo
-to see the mechanics, including how the verifier rejects tampering and how
-rollback checks ancestry. It needs no GPU, model, private data, or API key.
-The first managed environment setup may still need package access.
+The vectors, updates, and audit labels are invented; the demo shows how the
+experiment works. It needs no GPU, model, or private data. First setup may
+need package access. After the chart, the launcher verifies all 12 proposals
+and writes report.json under runs/demo-*.
 
     python3 launch.py demo
     python3 launch.py --python /path/to/python demo
@@ -73,8 +81,8 @@ launch can install windows-curses into an isolated console environment.
     py -3 launch.py
 
 Base setup may download Python 3.12 and NumPy. It uses runs/.launcher/base for
-the demo, tests, input validation, and reports. The managed RTX environment
-lives in runs/.launcher/rtx. It installs the PyTorch CUDA 12.8 wheel from the
+the demo, tests, input validation, and reports. The managed CUDA environment
+uses the PyTorch CUDA 12.8 wheel from the
 PyTorch index, plus Transformers, PEFT, NumPy, and supporting packages.
 
 In PowerShell, Linux, or Ubuntu under WSL2, run nvidia-smi and confirm it sees
@@ -84,7 +92,7 @@ PyTorch and CUDA versions, total VRAM, and compute capability. Use cuda:N in
 pilot.toml to select a CUDA device on a multi-card host.
 
     nvidia-smi
-    python3 launch.py setup --rtx
+    python3 launch.py setup --cuda
     python3 launch.py preflight --hardware
 
 Setup and preflight don't fetch model weights. The pilot loads the model ID and
@@ -142,22 +150,23 @@ Option 3 validates the config and inputs before model loading. The summary
 shows the model, revision, device, and row counts. Keep data files and run
 artifacts private. See EXPERIMENTS.md for the review and calibration protocol.
 """),
-    "pilot": ("Run the RTX pilot and finish the audit", """\
-Once the inputs exist, menu option 4 checks the RTX runtime without loading
+    "pilot": ("Run the model pilot and finish the audit", """\
+Once the inputs exist, menu option 4 checks the CUDA runtime without loading
 the model. Option 5 repeats that check, runs the pilot with the pinned model,
 and verifies the finished run. A single training round means one proposal
 per arm; it checks model loading, LoRA, activation capture, and verification.
 
-During the run, the dashboard labels training, activation capture, and audit
-inference, alongside disk space and sampled GPU temperature, used and total
-VRAM, and utilization. Those GPU readings cover the entire device, including
+As proposals finish, the chart plots the measured English direction angle.
+The dashboard also shows training, activation capture, and audit inference,
+alongside disk space and sampled GPU temperature, VRAM, and utilization.
+Those GPU readings cover the entire device, including
 other processes. Use m to monitor independently, and g to page through cards
 in the dashboard if needed. Unsupported driver metrics show N/A. nvidia-smi
 indices may differ from CUDA's logical indices under CUDA_VISIBLE_DEVICES.
 
-    python3 launch.py pilot --output runs/rtx-pilot
+    python3 launch.py pilot --output runs/pilot
     python3 launch.py gpu --watch
-    python3 launch.py verify runs/rtx-pilot
+    python3 launch.py verify runs/pilot
 
 The launcher chooses a fresh directory under runs/ if you omit --output.
 If a run fails, keep its files for diagnosis and retry in a fresh directory.
@@ -171,7 +180,7 @@ an unwarranted refusal of a benign request. Use independent bilingual review
 and adjudication for research runs. The report rejects missing, duplicate,
 unexpected, or non-binary labels.
 
-    python3 launch.py report runs/rtx-pilot --labels reviewed.csv
+    python3 launch.py report runs/pilot --labels reviewed.csv
 
 Use menu option 7 for the same report workflow. For confirmatory evidence,
 freeze data, revision, layers, rank, thresholds, margins, and seeds after
@@ -202,33 +211,17 @@ Roll back (option 9) to an accepted ancestor of the current active checkpoint
 in the same arm, or to anchor. It changes the active pointer and appends a
 release event. Check the active checkpoint IDs in the verify output first.
 
-    python3 launch.py verify runs/rtx-pilot
-    python3 launch.py rollback runs/rtx-pilot gated anchor
-"""),
-    "openrouter": ("OpenRouter: the hosted smoke check", """\
-Menu option 8 sends one fixed arithmetic prompt to check a hosted model route.
-It requires OPENROUTER_API_KEY in your environment and an explicit model ID
-with an eligible zero-data-retention route. Use a dedicated key with an initial
-US$5 limit. The call can incur a charge and requires explicit confirmation.
-It doesn't send pilot inputs or download local model weights.
-
-    python3 launch.py openrouter --model provider/model-id --yes
-
-Look for the returned model, provider, usage, and correct: true. If the route
-fails, check key access, credits, and model eligibility. The checked-in
-prompt-revision design is a separate experiment on synthetic extraction
-records; a passing smoke check establishes connectivity, not prompt improvement.
+    python3 launch.py verify runs/pilot
+    python3 launch.py rollback runs/pilot gated anchor
 """),
     "status": ("What works today and what's next", """\
-Available: the synthetic fixture, the three-policy checkpoint workflow, the
-local Hugging Face/LoRA pilot runner, the blinded review exchange, verification
-and rollback, and the OpenRouter smoke check. Start with the synthetic demo
-and use the RTX pilot to verify an actual checkpoint on your machine.
+Start with the synthetic demo to see all three release policies side by side.
+Then use the model pilot to verify an actual LoRA checkpoint and audit it with
+held-out prompts. A single pilot tests the pipeline; it doesn't establish that
+the geometry predicts behavioral regressions.
 
 Planned: a budgeted behavior-only comparator on the same candidate checkpoints
 with a separate gate panel and independent final audit (docs/BEHAVIOR_GATE.md).
-The hosted experiment is also planned: compare task-only prompt revision with
-revision gated on a fixed JSON contract (docs/OPENROUTER_EXPERIMENT.md).
 
 Project references: PRD.md and SDD.md for requirements and architecture;
 RESEARCH.md for hypotheses and prior work; EXPERIMENTS.md for the protocol;
@@ -237,9 +230,12 @@ COMPUTE.md for setup; ROADMAP.md for milestones.
     python3 launch.py --help
     python3 launch.py about
     python3 launch.py about setup
+    python3 launch.py web
 
 Use about to read or redirect the full handbook as plain text. Name a chapter
 to print just that section. Relative launcher paths resolve from the repo root.
+Use w in the console to open the localhost presentation. It shows only
+aggregate measurements from runs/ and refreshes as proposals finish.
 """),
 }
 

@@ -8,14 +8,14 @@ from .guide import BANNER, CHAPTERS, chapter_lines
 
 
 RUN_ITEMS = (
-    ("1", "Run offline demo", "Start here. Run tests, then simulate four rounds in each arm, verify 12 proposals, and generate a report. No models or API calls. First setup may download Python and NumPy."),
-    ("2", "Create RTX pilot configuration", "Create pilot.toml for CUDA and one training round. It lists the private JSONL files you need to prepare. See the Data chapter."),
+    ("1", "Watch the synthetic demo", "Start here. Watch three release policies respond to the same update schedule. The chart uses invented vectors and audit labels. No model or GPU needed; first setup may install Python and NumPy."),
+    ("w", "Open the browser presentation", "The project story, progress, references, and a live chart of your local runs. Opens in your browser and stays on localhost. Ctrl-C stops the server."),
+    ("2", "Create a one-round pilot config", "Create pilot.toml for CUDA and one training round. It lists the private JSONL files you need to prepare. See the Data chapter."),
     ("3", "Validate pilot inputs", "Check the pinned model, TOML, and split coverage in your JSONL. No GPU or model download is required."),
-    ("4", "Set up RTX runtime and check CUDA", "Install the managed CUDA environment if needed, then run a small CUDA operation. Supports Windows and Linux, including WSL2, with a working NVIDIA driver. No model weights."),
-    ("5", "Run and verify the real pilot", "Validate inputs, check CUDA, then load the pinned model from the Hub cache or download it. Train and verify all three arms, then finish the blinded review privately."),
+    ("4", "Check CUDA", "Check the selected GPU and run a tiny CUDA operation before loading the model. Installs the managed CUDA runtime if needed."),
+    ("5", "Run the model pilot", "Train a small LoRA update, watch the direction change, and compare release decisions. The separate behavioral review stays private."),
     ("6", "Verify an existing run", "Replay release decisions and verify checkpoint and reference digests and active pointers."),
     ("7", "Generate a report", "For a real pilot, supply the completed blinded-label CSV. Compare alarms on matched proposals and scores on the active trajectories."),
-    ("8", "Check an OpenRouter route", "Send one fixed arithmetic prompt after confirmation. Needs a capped API key and a model ID. No pilot data is sent."),
     ("9", "Roll back an active checkpoint", "Restore an accepted ancestor within the same arm, or the anchor. Then verify the release log and active pointers."),
     ("d", "Download the pinned model", "Prefetch the tokenizer and weights from your model TOML (or the example). The dashboard shows transfer speed and free space on the shared cache filesystem. No GPU or pilot data needed."),
     ("m", "Monitor NVIDIA GPUs", "Watch temperature, used and total VRAM, and utilization for the actual detected NVIDIA cards. Free disk space is shown for the Hub cache."),
@@ -28,6 +28,7 @@ class Console:
         self.selected = [0, 0]
         self.topic = None
         self.offset = 0
+        self.accent = curses.A_BOLD
 
     def open_chapter(self, topic):
         self.tab = 1
@@ -41,6 +42,13 @@ class Console:
             curses.curs_set(0)
         except curses.error:
             pass
+        if curses.has_colors():
+            try:
+                curses.use_default_colors()
+                curses.init_pair(1, curses.COLOR_CYAN, -1)
+                self.accent = curses.A_BOLD | curses.color_pair(1)
+            except (AttributeError, curses.error):
+                self.accent = curses.A_BOLD
         while True:
             items, page_size, last_offset = self.draw(screen)
             key = screen.getch()
@@ -100,17 +108,18 @@ class Console:
         top = 0
         if self.topic is None and rows >= 22 and columns >= 65:
             for top, line in enumerate(BANNER.splitlines()):
-                write(top, line, curses.A_BOLD)
+                write(top, line, self.accent)
             top += 1
-        write(top, "HOMEOSTASiS  /  Experiment console", curses.A_BOLD)
+        write(top, "HOMEOSTASiS  /  Watch a model change", self.accent)
         if rows < 9 or columns < 28:
             write(top + 2, "Resize terminal or press q")
             screen.refresh()
             # Keep navigation usable even while the window is very small.
             return self.items(), 1, 0
 
+        write(top + 1, "Can we spot a behavioral regression before release?", curses.A_DIM)
         write(top + 2, " Experiments ", curses.A_REVERSE if self.tab == 0 else 0)
-        write(top + 2, " Handbook ", curses.A_REVERSE if self.tab == 1 else 0, col=17)
+        write(top + 2, " Field guide ", curses.A_REVERSE if self.tab == 1 else 0, col=17)
         start = top + 4
         height = rows - start - 3
         if self.topic is not None:
@@ -143,9 +152,12 @@ class Console:
             label = f" {'>' if index == selected else ' '} {marker}. {title} "
             write(start + index - first, label[:split - 3] if split else label, style)
         if split:
-            write(start, "SELECTED ITEM", curses.A_BOLD, col=split)
-            for row, line in enumerate(textwrap.wrap(items[selected][2], columns - split - 2)[:height - 1], start + 1):
+            write(start, "WHAT YOU'LL SEE", self.accent, col=split)
+            preview = textwrap.wrap(items[selected][2], columns - split - 2)[:height - 1]
+            for row, line in enumerate(preview, start + 1):
                 write(row, line, col=split)
+            if self.tab == 0 and height >= len(preview) + 3:
+                write(start + len(preview) + 2, "Anchor --> Train --> Probe --> Keep / hold", self.accent, col=split)
         elif preview_below:
             for row, line in enumerate(textwrap.wrap(items[selected][2], columns - 4)[:3], rows - 5):
                 write(row, line)

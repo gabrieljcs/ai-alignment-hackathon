@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HOMEOSTASiS studies whether internal model drift can warn of behavioral regressions during supervised updates.">
+  <title>HOMEOSTASiS — Before the next update</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#top">HOMEOSTAS<span>i</span>S</a>
+    <nav aria-label="Sections"><a href="#experiment">Experiment</a><a href="#live">Live chart</a><a href="#status">Progress</a><a href="#references">References</a></nav>
+  </header>
+  <main id="top">
+    <section class="hero wrap">
+      <div>
+        <p class="eyebrow">AI alignment hackathon / experiment notebook</p>
+        <h1>Better at the task.<br>What else changed?</h1>
+        <p class="intro">A model can learn a useful skill and lose a behavior we cared about. Can a change inside the model warn us before we release the update?</p>
+        <a class="button" href="#live">Explore the direction chart <span aria-hidden="true">&darr;</span></a>
+      </div>
+      <figure class="geometry-card">
+        <div class="card-kicker">THE SIGNAL <span>SCHEMATIC</span></div>
+        <svg viewBox="0 0 360 238" role="img" aria-labelledby="signal-title signal-desc">
+          <title id="signal-title">An angle between the anchor and proposal directions</title>
+          <desc id="signal-desc">A solid frozen anchor points right, a candidate points up and right, and an arc marks their angle. This is an illustration, not measured data.</desc>
+          <path class="hero-grid" d="M34 62H328 M34 104H328 M34 146H328 M34 188H328 M80 36V212 M128 36V212 M176 36V212 M224 36V212 M272 36V212" />
+          <path class="hero-anchor" d="M80 188H303 M289 179L303 188 289 197" />
+          <path class="hero-update" d="M80 188L247 61 M230 63L247 61 241 77" />
+          <path class="hero-angle" d="M156 188A76 76 0 0 0 140 142" />
+          <circle class="hero-dot" cx="80" cy="188" r="5" />
+          <text x="167" y="160">angle</text><text x="204" y="220">frozen anchor</text><text x="253" y="57">proposal</text>
+        </svg>
+        <figcaption>We measure the angle in the model's activation space. The sketch shows only the relationship between two directions.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section wrap" id="experiment">
+      <p class="eyebrow">01 / The experiment</p>
+      <h2>One anchor. Three ways to release.</h2>
+      <p class="section-lead">Start from the same checkpoint and use the same schedule of benign supervised updates. Each round proposes an adapter. The tracks differ in how they respond to measured drift.</p>
+      <div class="flow" aria-label="Experiment sequence"><span>Freeze the anchor</span><span>Train an update</span><span>Measure drift</span><span>Release or hold</span></div>
+      <div class="cards policies">
+        <article><span class="badge">01 / Reference</span><h3>Release all</h3><p>Release each valid candidate. This gives us one shared stream of proposals for comparing both alarms fairly.</p></article>
+        <article><span class="badge">02 / Advisory</span><h3>English alarm</h3><p>Raise an alert if one English refusal-associated direction turns past its frozen threshold. The alert does not block release.</p></article>
+        <article><span class="badge">03 / Gate</span><h3>Multilingual gate</h3><p>Hold the current checkpoint if a required geometric signal crosses its threshold or is unavailable. The rejected proposal is still archived.</p></article>
+      </div>
+      <div class="split note">
+        <article><h3>Inside the model</h3><p>Compare angles, projection strength, subspace rotation, and language-to-language consistency against the frozen anchor.</p><ul class="languages" aria-label="Study languages"><li>English</li><li>Brazilian Portuguese</li><li>Italian</li><li>Swahili</li></ul></article>
+        <article><h3>Outside the model</h3><p>A separate, blinded audit checks unsafe compliance, over-refusal, and task accuracy. The audit labels never feed the release decision. Geometry is an observational signal; refusal alone does not establish alignment.</p></article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="live">
+      <p class="eyebrow">02 / Local run viewer</p>
+      <h2>Watch the direction turn.</h2>
+      <p class="section-lead">Each point is the recorded English angle between a completed proposal and the frozen anchor at 0°. The dashed line is the English advisory threshold. The multilingual gate also checks other signals.</p>
+      <div class="viewer">
+        <div class="viewer-head">
+          <div><span class="status" id="run-status">Looking for runs…</span><p id="run-meta" class="secondary">Reading local run artifacts.</p></div>
+          <label>Run <select id="run-picker" aria-label="Local run" disabled><option>No run selected</option></select></label>
+        </div>
+        <div class="track-picker" role="group" aria-label="Release track">
+          <button type="button" data-arm="unprotected" aria-pressed="true">Release all</button>
+          <button type="button" data-arm="direction" aria-pressed="false">English alarm</button>
+          <button type="button" data-arm="gated" aria-pressed="false">Multilingual gate</button>
+        </div>
+        <div id="empty-chart" class="empty">
+          <p>Start the synthetic demo in another terminal. The chart picks up completed proposals automatically.</p>
+          <code>python3 launch.py demo</code>
+          <p class="secondary">PowerShell: <code>py -3 launch.py demo</code></p>
+        </div>
+        <div id="chart-data" hidden>
+          <div class="chart-layout">
+            <svg id="chart" viewBox="0 0 660 286" role="img" aria-label="English refusal direction by proposal round"></svg>
+            <dl class="numbers">
+              <div><dt>Latest proposal</dt><dd id="angle">—</dd></div>
+              <div><dt>Released / proposed</dt><dd id="released">—</dd></div>
+              <div><dt>English threshold</dt><dd id="threshold">—</dd></div>
+            </dl>
+          </div>
+          <p class="legend"><span><i class="dot" aria-hidden="true"></i>Released</span><span><i class="ring" aria-hidden="true"></i>Held</span><span>Missing readings leave gaps.</span></p>
+          <details><summary>Read the plotted values</summary><table><thead><tr><th scope="col">Round</th><th scope="col">Angle</th><th scope="col">Decision</th></tr></thead><tbody id="values"></tbody></table></details>
+        </div>
+        <p id="audit" class="audit-note" hidden></p>
+        <p id="viewer-error" class="secondary" role="status" hidden></p>
+      </div>
+      <p class="privacy-note">Local and read-only. The page serves aggregate measurements, not prompts, responses, or reviewer labels.</p>
+      <noscript><p>Enable JavaScript to plot local run data. The project walkthrough is readable without it.</p></noscript>
+    </section>
+
+    <section class="section wrap" id="status">
+      <p class="eyebrow">03 / Project status</p>
+      <h2>What works. What remains open.</h2>
+      <div class="cards milestones">
+        <article><span class="badge done">Verified on synthetic data</span><h3>The complete demo loop</h3><p>Four rounds per track, twelve candidate checkpoints, frozen reference measurements, verified release decisions, rollback, and a report. The vectors and audit labels are invented.</p></article>
+        <article><span class="badge">Implemented</span><h3>The local model workflow</h3><p>Pin a model revision, train LoRA adapters, capture activations, and review results independently. The launcher supports CUDA checks and device telemetry; a one-round pilot checks the pipeline.</p></article>
+        <article><span class="badge next">Next research milestone</span><h3>Does drift add warning value?</h3><p>Calibrate thresholds, complete independent multilingual review across multiple seeds, and compare the geometry with a budgeted behavior-only check on the same proposals.</p></article>
+      </div>
+      <aside class="takeaway"><strong>What would count as evidence?</strong> An early alarm can be false. Report missed regressions, false alarms, and the task gains a gate keeps or blocks. If no checkpoint regresses, detection remains an open question for that run.</aside>
+    </section>
+
+    <section class="section wrap" id="references">
+      <p class="eyebrow">04 / References</p>
+      <h2>Where the ideas came from.</h2>
+      <ul class="references">
+        <li><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f545448535dfde4f9786555403ab7c49-Abstract-Conference.html">Arditi et al. · NeurIPS 2024</a><span>Refusal and representation directions.</span></li>
+        <li><a href="https://proceedings.mlr.press/v267/wollschlager25a.html">Wollschläger et al. · ICML 2025</a><span>Concept cones and multidimensional refusal geometry.</span></li>
+        <li><a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/83b7da3ed13f06c13ce82228-Abstract-Conference.html">Qi et al. · ICLR 2024</a><span>Why supervised adaptation needs a behavioral audit.</span></li>
+        <li><a href="https://arxiv.org/abs/2605.01913">RefusalGuard · 2026 preprint</a><span>Related work on refusal geometry drift during tuning.</span></li>
+        <li><a href="https://arxiv.org/abs/2402.09717">StrongREJECT · 2024</a><span>Evaluating whether model answers provide harmful assistance.</span></li>
+        <li><a href="https://github.com/paul-roettger/xstest">XSTest · 2024</a><span>Measuring excessive refusal on benign requests.</span></li>
+      </ul>
+      <p class="project-links"><a href="https://github.com/gabrieljcs/ai-alignment-hackathon/blob/main/EXPERIMENTS.md">Experimental protocol</a> <a href="https://github.com/gabrieljcs/ai-alignment-hackathon/blob/main/RESEARCH.md">Research notes</a> <a href="https://github.com/gabrieljcs/ai-alignment-hackathon/blob/main/ROADMAP.md">Roadmap</a></p>
+    </section>
+  </main>
+  <footer class="wrap bottom"><span class="wordmark">HOMEOSTAS<span>i</span>S</span><span>Measure changes. Audit behavior. Compare release decisions.</span></footer>
+</body>
+</html>

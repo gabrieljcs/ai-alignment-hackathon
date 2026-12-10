@@ -10,6 +10,7 @@ import textwrap
 from threading import Event, Lock, Thread
 from time import monotonic
 
+from .direction_view import ARM_LABELS, DirectionHistory
 from .telemetry import free_space, gib, gpu_readings
 
 
@@ -35,7 +36,7 @@ def sample_gpus(enabled):
             thread.join(timeout=2.1)
 
 
-def view(screen, title, process, disks, gpu):
+def view(screen, title, process, disks, gpu, run_dir):
     screen.timeout(200)
     output = deque(maxlen=250)
     lock = Lock()
@@ -44,6 +45,9 @@ def view(screen, title, process, disks, gpu):
     next_disk_reading = 0
     started = monotonic()
     ended = None
+    history = DirectionHistory(run_dir) if run_dir is not None else None
+    arms = tuple(ARM_LABELS)
+    arm_index = 0
 
     def collect():
         with process.stdout:
@@ -62,9 +66,13 @@ def view(screen, title, process, disks, gpu):
             if now >= next_disk_reading:
                 disk_lines = [f"{label}: {gib(free_space(path))} free" for label, path in disks]
                 next_disk_reading = now + 1
+                if history is not None:
+                    history.refresh()
             status = process.poll() if process is not None else None
             if status is not None and ended is None:
                 ended = now
+                if history is not None:
+                    history.refresh()
             # Wait for the reader to drain final messages after the process exits.
             finished = process is not None and status is not None and not reader.is_alive()
             devices, error = readings()
@@ -81,6 +89,18 @@ def view(screen, title, process, disks, gpu):
             row = 3
             for line in disk_lines:
                 write(row, line)
+                row += 1
+            if history is not None and rows - row >= 7:
+                arm = arms[arm_index]
+                write(row, history.header(arm), curses.A_BOLD)
+                row += 1
+                if history.threshold is not None:
+                    write(row, f"Anchor: 0 deg   * proposal   | English alarm: {history.threshold:g} deg   + both", curses.A_DIM)
+                    row += 1
+                available = min(4, max(1, (rows - row - (7 if gpu else 4)) // 2))
+                for line in history.rows(arm, columns - 3, available):
+                    write(row, line)
+                    row += 1
                 row += 1
             if gpu and error:
                 write(row, error)
@@ -107,6 +127,8 @@ def view(screen, title, process, disks, gpu):
                     for line_row, line in enumerate(lines, log_start):
                         write(line_row, line)
             footer = "Enter or q: return" if finished or process is None else "Ctrl-C: stop job   g: next GPU page"
+            if history is not None:
+                footer = f"{'Enter: continue' if finished else 'Ctrl-C: stop'}  Tab: switch track{'  g: more GPUs' if gpu else ''}"
             write(rows - 1, footer, curses.A_DIM)
             screen.refresh()
             key = screen.getch()
@@ -116,11 +138,13 @@ def view(screen, title, process, disks, gpu):
                 return status
             if key == ord("g"):
                 gpu_page += 1
+            if key == 9 and history is not None:
+                arm_index = (arm_index + 1) % len(arms)
 
 
-def monitor(title, *, command=None, cwd=None, disks=(), gpu=False):
+def monitor(title, *, command=None, cwd=None, disks=(), gpu=False, run_dir=None):
     if command is None:
-        return curses.wrapper(view, title, None, disks, gpu)
+        return curses.wrapper(view, title, None, disks, gpu, run_dir)
     environment = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
     environment.setdefault("TQDM_NCOLS", "76")
     environment.setdefault("TQDM_POSITION", "-1")
@@ -129,7 +153,7 @@ def monitor(title, *, command=None, cwd=None, disks=(), gpu=False):
                           encoding="utf-8", errors="replace", start_new_session=os.name != "nt",
                           creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)) as process:
         try:
-            status = curses.wrapper(view, title, process, disks, gpu)
+            status = curses.wrapper(view, title, process, disks, gpu, run_dir)
         finally:
             if process.poll() is None:
                 process.terminate()

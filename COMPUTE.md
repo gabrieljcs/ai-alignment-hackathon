@@ -22,7 +22,7 @@ Use `py -3 launch.py --plain` if your terminal can't provide a full-screen conso
 
 ## Linux or WSL2 desktop setup
 
-On Linux or in Ubuntu under WSL2 with GPU access configured, start with `python3 launch.py`. The launcher can create a one-round pilot config, validate private inputs, install the CUDA runtime, and verify the run. To install dependencies separately before preparing the data, use `python3 launch.py setup --rtx`. For manual setup, run:
+On Linux or in Ubuntu under WSL2 with GPU access configured, start with `python3 launch.py`. The launcher can create a one-round pilot config, validate private inputs, install the CUDA runtime, and verify the run. To install dependencies separately before preparing the data, use `python3 launch.py setup --cuda`. For manual setup, run:
 
     git clone https://github.com/gabrieljcs/ai-alignment-hackathon.git
     cd ai-alignment-hackathon
@@ -34,8 +34,8 @@ On Linux or in Ubuntu under WSL2 with GPU access configured, start with `python3
 Use the environment interpreter directly to keep the CUDA wheel selected above. Copy pilot.example.toml to pilot.toml, add private JSONL inputs, and reduce rounds to one file for the first run. Start with `device = "cuda"`.
 
     .venv/bin/python -m homeostasis preflight pilot.toml
-    .venv/bin/python -m homeostasis run pilot.toml runs/rtx-pilot
-    .venv/bin/python -m homeostasis verify runs/rtx-pilot
+    .venv/bin/python -m homeostasis run pilot.toml runs/pilot
+    .venv/bin/python -m homeostasis verify runs/pilot
 
 Run preflight on the target desktop before starting the pilot. Confirm it reports the intended card and CUDA runtime. The command runs and synchronizes a small CUDA operation before it loads any model weights. Use `--config-only` to validate the local TOML and JSONL inputs without importing PyTorch. For a card that needs a different PyTorch build, provision that environment and pass `python3 launch.py --python /path/to/python`.
 

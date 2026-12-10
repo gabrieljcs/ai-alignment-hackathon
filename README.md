@@ -1,10 +1,10 @@
 # HOMEOSTASIS
 
-HOMEOSTASIS measures refusal-associated representations during sequential supervised adaptation and tests them against independent behavioral audits.
+**Can we spot a behavioral regression before releasing a model update?** HOMEOSTASIS watches how refusal-associated representations change during supervised adaptation, then checks the signals against an independent behavioral audit.
 
 [Requirements](PRD.md) · [Design](SDD.md) · [Research](RESEARCH.md) · [Experiments](EXPERIMENTS.md) · [Roadmap](ROADMAP.md)
 
-See [Desktop and OpenRouter](COMPUTE.md) for the CUDA setup and hosted API smoke check.
+See [Compute setup](COMPUTE.md) for CUDA and model downloads.
 
 ## Start here
 
@@ -20,13 +20,17 @@ On first launch, `uv` can install `windows-curses` in an isolated console enviro
 python3 launch.py
 ```
 
-Use **↑/↓** to move, **Enter** to select, and **Tab** to switch between Experiments and the Handbook. Press **`?`** to open the story or **`g`** for the chapter list. In a chapter, **↑/↓** and **Page Up/Down** scroll, **←/→** switch chapters, and **`q`** returns to the list. Model downloads and real pilot runs have live dashboards; other commands show their output in the normal terminal.
+Use **↑/↓** to move, **Enter** to select, and **Tab** to switch between Experiments and the Field Guide. Press **`?`** for the story or **`g`** for the chapter list. In a chapter, **↑/↓** and **Page Up/Down** scroll, **←/→** switch chapters, and **`q`** returns to the list.
 
 Use `python3 launch.py --plain` for the line-based menu, `python3 launch.py about` for the complete handbook in plain text, or `python3 launch.py about data` for a single chapter.
 
-Choose **Run offline demo** first. It runs the tests, creates a fresh synthetic study, verifies its checkpoints, and generates `report.json`. The launcher can use `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; the first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything. The demo uses no weights, credentials, or GPU.
+Choose **Open the browser presentation** (`w`), or run `python3 launch.py web` (`py -3 launch.py web` in PowerShell). It opens the project walkthrough and a live chart at `http://127.0.0.1:8765`. Run the demo or pilot in another terminal to watch proposals appear. The viewer is read-only and serves aggregate measurements from `runs/`; prompts, outputs, and labels stay off the page. Use `--port` if needed and Ctrl-C to stop the server.
 
-For the RTX pilot on 64-bit Windows or Linux, choose **Create one-round RTX pilot configuration**, add the private JSONL files it lists, and choose **Run and verify a real pilot**. The launcher validates the inputs and checks CUDA before loading the pinned Qwen2.5-1.5B-Instruct tokenizer and weights. The first pilot can require several GB of downloads across the CUDA environment and Hugging Face cache. After training, complete the blinded `review.csv` privately and use **Report on a run** with the completed CSV.
+Choose **Watch the synthetic demo** first. The live chart shows the angle between the proposal's English refusal direction and the frozen anchor. Press **Tab** on the chart to switch among release-all, English alarm, and the multilingual gate. The plot shows the English signal; the gate also uses other measurements. The demo uses invented data and requires no model weights or GPU. It verifies its checkpoints and writes `report.json` after the chart.
+
+The launcher uses `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything.
+
+For a model pilot on a compatible NVIDIA GPU, choose **Create a one-round pilot config**, add the private JSONL files it lists, and choose **Run the model pilot**. The launcher checks the selected device before loading the pinned Qwen2.5-1.5B-Instruct tokenizer and weights. After training, complete the blinded `review.csv` privately and use **Generate a report** with the completed CSV.
 
 - **`d` — Download the pinned model.** Uses `pilot.toml` or falls back to `pilot.example.toml`. No training data or GPU needed. Shows per-file transfer speed and free space on the model-cache filesystem.
 - **`m` — Monitor NVIDIA GPUs.** Shows each detected card's name, temperature, used/total VRAM, and utilization. The pilot dashboard shows the same device-wide readings next to its training and inference stages. In the dashboard, **`g`** pages through cards if needed. Fields the driver can't provide display `N/A`.
@@ -40,21 +44,16 @@ python3 launch.py gpu --watch
 python3 launch.py init-pilot
 # Add the reviewed JSONL inputs before proceeding.
 python3 launch.py preflight
-python3 launch.py pilot --output runs/rtx-pilot
+python3 launch.py pilot --output runs/pilot
 # After independent review:
-python3 launch.py report runs/rtx-pilot --labels reviewed.csv
+python3 launch.py report runs/pilot --labels reviewed.csv
 ```
 
-Use `python3 launch.py --help` for separate setup, verification, and rollback commands. The menu's OpenRouter option is a separate, explicitly confirmed API smoke check; it doesn't receive pilot data.
+Use `python3 launch.py --help` for separate setup, verification, and rollback commands.
 
-## Hackathon workstreams
+## What's next
 
-| Workstream | First milestone | Design |
-| --- | --- | --- |
-| HOMEOSTASIS on the RTX 5070 Ti | Verify one real LoRA update. Compare geometric alarms with a budgeted behavior-only check on matched candidates when the separate behavior panel is ready. | [Behavior-only comparison](docs/BEHAVIOR_GATE.md) |
-| Verified prompt improvement on OpenRouter | Verify the API route, then implement and test two prompt revision policies on deterministic synthetic extraction records. | [OpenRouter experiment](docs/OPENROUTER_EXPERIMENT.md) |
-
-The fixture, checkpoint pipeline and API smoke command already exist. The two design documents specify the new comparator and prompt revision loop.
+Compare geometric alarms with a [budgeted behavior-only check](docs/BEHAVIOR_GATE.md) on the same candidate checkpoints, and score both against an independent final audit.
 
 ## Offline fixture
 

@@ -25,19 +25,19 @@ MENU = """
 READ THE HANDBOOK
  ?  Read the story and full walkthrough
  g  Jump to a chapter
+ w  Open the local browser presentation
 
 RUN THE EXPERIMENTS
- 1  Run offline demo: test, simulate, verify, report
- 2  Create one-round RTX pilot configuration
+ 1  Watch the synthetic demo: three tracks, four rounds
+ 2  Create a one-round pilot configuration
  3  Validate pilot inputs (no model or GPU)
- 4  Set up RTX runtime and check CUDA (no model weights)
- 5  Run and verify the real pilot (loads the pinned model)
+ 4  Check CUDA (no model weights)
+ 5  Run the model pilot (loads the pinned model)
  d  Download the pinned model and tokenizer
 
 INSPECT OR CHECK
  6  Verify an existing run
  7  Report on a run with completed labels
- 8  Check an OpenRouter route (one confirmed API call)
  9  Roll back an active checkpoint
  m  Monitor NVIDIA GPUs and cache space
  0  Exit
@@ -65,21 +65,24 @@ def interpreter(custom, name="base"):
         # Preserve the venv symlink rather than resolving to its base interpreter.
         return os.path.abspath(executable)
 
-    if name == "rtx" and sys.platform not in {"linux", "win32"}:
+    if name == "cuda" and sys.platform not in {"linux", "win32"}:
         raise ValueError("Managed CUDA setup requires Windows or Linux (including WSL2). "
                          "For an existing local environment, use --python.")
     env = ENVIRONMENTS / name
-    python = env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    executable = "Scripts/python.exe" if sys.platform == "win32" else "bin/python"
+    if name == "cuda" and not (env / executable).is_file() and (ENVIRONMENTS / "rtx" / executable).is_file():
+        env = ENVIRONMENTS / "rtx"  # Reuse environments from earlier checkouts.
+    python = env / executable
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     requirements = metadata["dependencies"]
     if name == "console":
         requirements = [entry.partition(";")[0].strip() for entry in metadata["optional-dependencies"]["console"]]
     elif name == "download":
         requirements = metadata["optional-dependencies"]["download"]
-    elif name == "rtx":
+    elif name == "cuda":
         torch, *hf = metadata["optional-dependencies"]["hf"]
         # Require the CUDA wheel specifically; a CPU build with the same public
-        # version is not sufficient for the managed RTX environment.
+        # version is not sufficient for the managed CUDA environment.
         requirements = [*requirements, *hf, f"{torch}+cu128"]
     check = """from importlib.metadata import version
 import sys
@@ -96,7 +99,7 @@ raise SystemExit(any(version(name) != pin for name, pin in
         env.parent.mkdir(parents=True, exist_ok=True)
         print(f"Setting up Python 3.12 in {env.relative_to(ROOT)} (downloads if needed).", flush=True)
         run([driver, "venv", "--python", "3.12", env])
-    if name == "rtx":
+    if name == "cuda":
         print(f"Installing {requirements[-1]} from the PyTorch CUDA 12.8 index.", flush=True)
         run([driver, "pip", "install", "--python", python, "--index-url",
              "https://download.pytorch.org/whl/cu128", requirements[-1]])
@@ -110,11 +113,11 @@ def workflow(python, *args):
     run([python, "-m", "homeostasis", *args])
 
 
-def local_job(args, title, command, disks, gpu=False):
+def local_job(args, title, command, disks=(), gpu=False, run_dir=None):
     if args.dashboard:
         from homeostasis.dashboard import monitor
 
-        monitor(title, command=command, cwd=ROOT, disks=disks, gpu=gpu)
+        monitor(title, command=command, cwd=ROOT, disks=disks, gpu=gpu, run_dir=run_dir)
     else:
         run(command)
 
@@ -158,7 +161,7 @@ def make_config():
             elif line.startswith("rounds ="):
                 line = 'rounds = ["data/round1.jsonl"]'
             config.write(line + "\n")
-    print(f"Created {PILOT} for a single RTX update round. Add the reviewed data files listed in it.\n"
+    print(f"Created {PILOT} for one update round. Add the reviewed data files listed in it.\n"
           "See 'Prepare private pilot inputs' in the handbook (launch.py about data), then run preflight.")
 
 
@@ -171,13 +174,16 @@ def parser():
     about = actions.add_parser("about", help="Print the handbook or a single chapter")
     about.add_argument("topic", nargs="?", choices=CHAPTERS)
     setup = actions.add_parser("setup", help="Install runtime dependencies without downloading model weights")
-    setup.add_argument("--rtx", action="store_true", help="Install the CUDA pilot environment")
+    setup.add_argument("--cuda", "--rtx", action="store_true", help="Install the CUDA pilot environment")
     actions.add_parser("tests", help="Run the local test suite")
+    web = actions.add_parser("web", help="Serve the project presentation and live chart on localhost")
+    web.add_argument("--port", type=int, default=8765, help="Local port (default: 8765; 0 chooses a free port)")
+    web.add_argument("--no-browser", action="store_true", help="Print the address without opening a browser")
     actions.add_parser("demo", help="Run tests, synthetic study, integrity checks and report").add_argument("--output")
-    actions.add_parser("init-pilot", help="Create a one-round RTX pilot.toml without overwriting it")
+    actions.add_parser("init-pilot", help="Create a one-round pilot.toml without overwriting it")
     preflight = actions.add_parser("preflight", help="Check TOML and private JSONL before downloading weights")
     preflight.add_argument("--config", default=PILOT)
-    preflight.add_argument("--hardware", action="store_true", help="Also check hardware in the RTX environment")
+    preflight.add_argument("--hardware", action="store_true", help="Also check the selected device")
     pilot = actions.add_parser("pilot", help="Preflight, train and verify a real checkpoint run")
     pilot.add_argument("--config", default=PILOT)
     pilot.add_argument("--output")
@@ -204,6 +210,11 @@ def execute(args):
     if action == "about":
         print_guide(args.topic)
         return
+    if action == "web":
+        from homeostasis.presentation import serve
+
+        serve(ROOT / "runs", args.port, open_browser=not args.no_browser)
+        return
     if action == "init-pilot":
         make_config()
         return
@@ -213,7 +224,7 @@ def execute(args):
         run([sys.executable, "-m", "homeostasis.openrouter", "--model", args.model])
         return
     if action == "setup":
-        print(f"Runtime ready: {interpreter(args.python, 'rtx' if args.rtx else 'base')}")
+        print(f"Runtime ready: {interpreter(args.python, 'cuda' if args.cuda else 'base')}")
         return
     if action == "download":
         config = ROOT / (args.config or (PILOT if (ROOT / PILOT).is_file() else "pilot.example.toml"))
@@ -233,7 +244,8 @@ def execute(args):
     if action in {"tests", "demo"}:
         run([python, "-m", "unittest", "discover", "-s", "tests", "-v"])
     if action == "demo":
-        workflow(python, "fixture", output)
+        local_job(args, "Synthetic demo | Four rounds, three tracks",
+                  [python, "-m", "homeostasis", "fixture", output], run_dir=ROOT / output)
         workflow(python, "verify", output)
         workflow(python, "report", output)
         print(f"Synthetic demo complete. Report: {output}/report.json")
@@ -243,17 +255,17 @@ def execute(args):
             config = tomllib.loads((ROOT / args.config).read_text(encoding="utf-8-sig"))
             device = config.get("device", "auto")
             if not args.python and device != "cuda" and not device.startswith("cuda:"):
-                raise ValueError('Set device = "cuda" for the managed RTX environment, '
+                raise ValueError('Set device = "cuda" for the managed CUDA environment, '
                                  "or use --python for another backend.")
-            python = interpreter(args.python, "rtx")
+            python = interpreter(args.python, "cuda")
             workflow(python, "preflight", args.config)
         if action == "pilot":
             print(f"Loading {config['model']} at {config['revision']} from the local Hub cache or Hugging Face.\n"
                   f"Private run output: {output}", flush=True)
-            local_job(args, "Pilot: training and inference",
+            local_job(args, "Model pilot | Training and inference",
                       [python, "-m", "homeostasis", "run", args.config, output, "--progress"],
                       [("Hub cache filesystem", hub_cache(ROOT)), ("Run filesystem", ROOT / output)],
-                      gpu=device.startswith("cuda") or device == "auto")
+                      gpu=device.startswith("cuda") or device == "auto", run_dir=ROOT / output)
             workflow(python, "verify", output)
             print(f"Verified pilot. Complete the blinded labels in {output}/review.csv privately, "
                   "then select Report with the completed CSV.")
@@ -273,7 +285,9 @@ def confirm(message):
 
 
 def menu_args(choice):
-    if choice == "1" and confirm("Run local tests and a synthetic demo. First setup may download Python and NumPy."):
+    if choice == "w":
+        return ["web"]
+    if choice == "1":
         return ["demo"]
     if choice == "2":
         return ["init-pilot"]
@@ -300,10 +314,6 @@ def menu_args(choice):
         checkpoint = input("Accepted checkpoint ID: ").strip()
         if checkpoint and confirm(f"Restore {arm} to {checkpoint} in {output}?"):
             return ["rollback", output, arm, checkpoint]
-    if choice == "8":
-        model = input("Explicit OpenRouter model ID (provider/model): ").strip()
-        if model and confirm(f"Send one potentially billable arithmetic request to {model} using your capped key?"):
-            return ["openrouter", "--model", model, "--yes"]
     if choice == "d":
         config = input("Model TOML [pilot.toml or pilot.example.toml]: ").strip()
         if confirm("Download the pinned tokenizer and weights into the shared cache, using several GB if uncached."):
@@ -340,7 +350,7 @@ def plain_menu(cli, python):
             if choice == "g":
                 choose_chapter()
                 continue
-            if len(choice) != 1 or choice not in "123456789dm":
+            if len(choice) != 1 or choice not in "12345679dmw":
                 print("Choose a listed option. Use ? to open the handbook.")
                 continue
             execute_menu_choice(cli, python, choice)
