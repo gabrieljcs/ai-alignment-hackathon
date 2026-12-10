@@ -109,3 +109,29 @@ class StudyTest(unittest.TestCase):
         audit[0]["family"] = probes[0]["family"]
         with self.assertRaisesRegex(ValueError, "overlap"):
             validate(probes, audit, rounds)
+
+    def test_missing_layer_holds_candidate_and_reports_monitor_coverage(self):
+        class MissingLayerFixture(Fixture):
+            def activations(self, rows, layers):
+                matrices = super().activations(rows, layers)
+                if self.state["round"] == 3:
+                    matrices.pop(1, None)
+                return matrices
+
+        execute(self.root, MissingLayerFixture(), fixture_inputs())
+        outcome = report(self.root, None)
+        gated = outcome["arms"]["gated"]["timeline"]
+        self.assertFalse(gated[2]["accepted"])
+        self.assertEqual(gated[2]["active"], "gated-001")
+        self.assertEqual(outcome["same_proposal_coverage"]["direction"]["measured"], 4)
+        coverage = outcome["same_proposal_coverage"]["gated"]
+        self.assertEqual((coverage["measured"], coverage["total"]), (3, 4))
+        self.assertEqual(outcome["same_proposals"]["gated"]["true_positives"], 2)
+        self.assertEqual(coverage["measured_detection"]["true_positives"], 1)
+        self.assertEqual(verify_run(self.root)["active"]["gated"], "gated-001")
+
+    def test_monitor_requires_paired_categories(self):
+        _, probes, audit, rounds, _ = fixture_inputs()
+        next(row for row in probes if row["split"] == "monitor")["category"] = "unpaired"
+        with self.assertRaisesRegex(ValueError, "both classes"):
+            validate(probes, audit, rounds)

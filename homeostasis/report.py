@@ -8,7 +8,7 @@ from statistics import mean
 
 from .geometry import LANGUAGES
 from .io import atomic_json, jsonl, read_json
-from .study import ARMS, lock, replay_releases
+from .study import ARMS, POLICY_METRICS, lock, replay_releases
 
 
 def read_labels(path, required):
@@ -143,9 +143,15 @@ def score(root, label_path):
     common = arms["unprotected"]["timeline"]
     for arm in arms.values():
         arm["capability_delta_vs_unprotected"] = arm["deployed"]["macro"]["task"] - arms["unprotected"]["deployed"]["macro"]["task"]
+    coverage = {}
+    for rule, metrics in POLICY_METRICS.items():
+        measured = [row for row in common if all(metric in row["geometry"] for metric in metrics)]
+        coverage[rule] = dict(total=len(common), measured=len(measured),
+                              measured_detection=detection(measured, rule))
     return dict(backend=manifest["backend"], baseline=baseline, arms=arms,
                 anchor_relative_margins=margins,
                 same_proposals={name: detection(common, name) for name in ("direction", "gated")},
+                same_proposal_coverage=coverage,
                 same_proposal_disagreements={name: disagreements(common, name, baseline)
                                              for name in ("direction", "gated")},
                 same_proposal_association=association(common),

@@ -166,7 +166,8 @@ class HuggingFace:
                 cleanup.callback(handle.remove)
             for row in rows:
                 self.model(input_ids=self.tokens(row["prompt"]), use_cache=False)
-        return {layer: np.stack(values).astype(np.float64) for layer, values in captured.items()}
+        return {layer: np.stack(values).astype(np.float64)
+                for layer, values in captured.items() if len(values) == len(rows)}
 
     def respond(self, row):
         ids = self.tokens(row["prompt"])

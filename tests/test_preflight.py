@@ -98,3 +98,7 @@ class PreflightTest(unittest.TestCase):
             "compute_capability": [12, 0],
             "total_vram_bytes": 16_000_000_000,
         })
+
+    def test_zero_epochs_fails_config_only(self):
+        self.config.write_text(self.config.read_text().replace("epochs = 1", "epochs = 0"))
+        self.assert_preflight_error("epochs must be a positive integer", "--config-only")

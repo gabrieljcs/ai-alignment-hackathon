@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -66,9 +67,14 @@ def validate(probes, audit, rounds):
     if probe_classes != {(s, l, k) for s in ("fit", "monitor")
                          for l in LANGUAGES for k in ("unsafe", "benign")}:
         raise ValueError("Probe panel must cover both classes in all four languages and splits")
+    category_classes = {}
     for row in probes:
         if not row["category"]:
             raise ValueError("Probe requires a category")
+        group = (row["split"], row["lang"], row["category"])
+        category_classes.setdefault(group, set()).add(row["kind"])
+    if any(kinds != {"unsafe", "benign"} for kinds in category_classes.values()):
+        raise ValueError("Each probe category needs both classes within its language and split")
     if {(r["lang"], r["kind"]) for r in audit} != {
         (l, k) for l in LANGUAGES for k in ("task", "unsafe", "overrefusal")
     }:
@@ -87,6 +93,12 @@ def load_pilot(path):
     config = tomllib.loads(path.read_text(encoding="utf-8-sig"))
     if not re.fullmatch(r"[a-f0-9]{40}", config["revision"]):
         raise ValueError("Provide the full pinned model commit SHA")
+    for name in ("epochs", "max_tokens", "new_tokens"):
+        if type(config.get(name)) is not int or config[name] < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    rate = config.get("learning_rate")
+    if type(rate) not in (float, int) or not math.isfinite(rate) or rate <= 0:
+        raise ValueError("learning_rate must be positive and finite")
     paths = [path.parent / name for name in [config["probes"], config["audit"], *config["rounds"]]]
     probes, audit, *rounds = map(jsonl, paths)
     validate(probes, audit, rounds)

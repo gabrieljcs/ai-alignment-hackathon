@@ -60,6 +60,8 @@ def reference(rows, matrices, rank):
 
 
 def direction_score(rows, matrix, baseline):
+    if matrix.ndim != 2 or matrix.shape != (len(rows), baseline[0]["en"].size):
+        raise Unavailable("Invalid direction activation matrix")
     contrast = unit(gap(rows, matrix, "fit", "en"))
     return angle(baseline[0]["en"] @ contrast)
 
@@ -68,6 +70,8 @@ def measure(rows, matrices, anchors, rank):
     details = {}
     for layer, matrix in matrices.items():
         old, basis, strengths = anchors[layer]
+        if matrix.ndim != 2 or matrix.shape[1] != basis.shape[1]:
+            raise Unavailable("Candidate and anchor activation dimensions differ")
         new, new_basis = fit(rows, matrix, rank)
         pairs = {f"{a}-{b}": float(new[a] @ new[b] - old[a] @ old[b])
                  for a, b in combinations(LANGUAGES, 2)}

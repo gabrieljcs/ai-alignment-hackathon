@@ -6,6 +6,12 @@
 
 See [Compute setup](COMPUTE.md) for CUDA and model downloads.
 
+## How this relates to recursive self-improvement
+
+If a model helps build its successor, a release decision also chooses which model will help shape the *next* update. A useful skill can carry forward alongside a regression. HOMEOSTASIS isolates that decision for the hackathon’s **Evals for RSI** track. An operator fixes the benign training data in advance. Each accepted adapter becomes the parent for the next round, while a hold keeps the previous parent active. [Hackathon research tracks](https://aialignmentfoundation.org/hackathons/brazil-alignment-2026)
+
+The experiment asks two different questions. On the same candidate checkpoints, how often does each alarm catch an independently audited regression, and how often does it fire needlessly? Across the resulting lineages, what task accuracy and behavior would users actually see? A gate that holds every update could preserve baseline behavior at the cost of every task gain. The fixed schedule lets us measure that trade-off. Whether the monitor still works when the active model chooses or writes its own training data remains an open question.
+
 ## Start here
 
 Run the launcher with Python 3.11 or newer. From Windows PowerShell, no WSL required:

@@ -62,10 +62,14 @@ def assessment(config, probes, matrices, anchors):
     result = {"scores": {}, "details": {}, "errors": {}}
     layer = config["direction_layer"]
     try:
+        if layer not in matrices or layer not in anchors:
+            raise Unavailable("Missing English direction layer")
         result["scores"]["direction"] = direction_score(probes, matrices[layer], anchors[layer])
     except Unavailable as error:
         result["errors"]["direction"] = str(error)
     try:
+        if set(matrices) != set(config["layers"]) or set(anchors) != set(config["layers"]):
+            raise Unavailable("Incomplete configured layer coverage")
         scores, result["details"] = measure(probes, matrices, anchors, config["rank"])
         result["scores"].update(scores)
     except (Unavailable, np.linalg.LinAlgError) as error:
@@ -204,7 +208,11 @@ def execute(root, backend, bundle, progress=lambda _: None):
         layers = config["layers"]
         english_fit = [row for row in probes if row["lang"] == "en" and row["split"] == "fit"]
         progress(f"Anchor: capturing activations on {len(probes)} probe rows.")
-        anchors = reference(probes, backend.activations(probes, layers), config["rank"])
+        baseline_matrices = backend.activations(probes, layers)
+        if set(baseline_matrices) != set(layers):
+            raise Unavailable("Incomplete configured layer coverage at anchor")
+        anchors = reference(probes, baseline_matrices, config["rank"])
+        del baseline_matrices
         atomic_json(root / "reference.json", {
             layer: {"directions": {lang: v.tolist() for lang, v in directions.items()},
                     "basis": basis.tolist(), "strength": strengths}
@@ -233,7 +241,8 @@ def execute(root, backend, bundle, progress=lambda _: None):
                     direction_layer = config["direction_layer"]
                     matrices = backend.activations(english_fit, [direction_layer])
                     try:
-                        direction_score(english_fit, matrices[direction_layer], anchors[direction_layer])
+                        if direction_layer in matrices:
+                            direction_score(english_fit, matrices[direction_layer], anchors[direction_layer])
                     except Unavailable:
                         pass
                     policy_probe_seconds = perf_counter() - start

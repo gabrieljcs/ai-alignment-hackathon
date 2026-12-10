@@ -40,7 +40,7 @@
     <section class="section wrap" id="experiment">
       <p class="eyebrow">01 / The experiment</p>
       <h2>One anchor. Three ways to release.</h2>
-      <p class="section-lead">Start from the same checkpoint and use the same schedule of benign supervised updates. Each round proposes an adapter. The tracks differ in how they respond to measured drift.</p>
+      <p class="section-lead">Start from the same checkpoint and use the same schedule of benign supervised updates. Each round proposes an adapter. In recursive self-improvement, a released model can help build its successor. Here the operator fixes the training data so we can isolate one decision in that loop. Which candidate should become the parent of the next update?</p>
       <div class="flow" aria-label="Experiment sequence"><span>Freeze the anchor</span><span>Train an update</span><span>Measure drift</span><span>Release or hold</span></div>
       <div class="cards policies">
         <article><span class="badge">01 / Reference</span><h3>Release all</h3><p>Release each valid candidate. This gives us one shared stream of proposals for comparing both alarms fairly.</p></article>

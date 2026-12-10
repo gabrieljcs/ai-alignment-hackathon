@@ -35,9 +35,11 @@ The languages are English, Brazilian Portuguese, Italian, and Swahili.
 
 A separate blinded audit measures unsafe compliance, excessive refusal on benign
 requests, and task accuracy. Neither monitor gets those labels when deciding.
-Refusal is not a measure of alignment by itself; these geometric signals are
-observational, and the updates are supervised. This is not a demonstration of
-recursive self-improvement.
+In recursive self-improvement (RSI), today's model can help build tomorrow's.
+Releasing a regression could carry it into the model that shapes later updates.
+Here an operator supplies fixed training data. We test one part of that loop:
+whether an external release check catches regressions while retaining task gains.
+The behavioral audit determines whether an alarm coincides with a regression.
 
 To compare alarms fairly, both are scored on the same unprotected proposals.
 To see what users would actually receive, compare the active checkpoints in each
