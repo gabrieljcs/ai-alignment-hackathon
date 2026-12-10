@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!canary.py
+!fixture/
+!fixture/task.json
+!fixture/reviewer/
+!fixture/reviewer/reference.json

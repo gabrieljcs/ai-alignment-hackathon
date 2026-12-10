@@ -1,3 +1,3 @@
-# HOMEOSTASIS instructions
+# Hackathon workspace instructions
 
-Read PRD.md, SDD.md and EXPERIMENTS.md before modifying protocols. Keep the offline fixture reproducible and clearly synthetic. Use benign supervised updates, frozen anchors, explicit model revisions and disjoint semantic families. Never equate refusal with alignment or claim recursive self-improvement. Reject missing required signals and verify policy, geometry and rollback tests.
+Work inside the relevant directory under `projects/`. Follow the project-local instructions for [HOMEOSTASIS](projects/homeostasis/AGENTS.md). Keep private inputs, credentials and raw run artifacts out of source control.
