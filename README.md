@@ -2,7 +2,7 @@
 
 **Can we spot a behavioral regression before releasing a model update?** HOMEOSTASIS watches how refusal-associated representations change during supervised adaptation, then checks the signals against an independent behavioral audit.
 
-[Requirements](PRD.md) · [Design](SDD.md) · [Research](RESEARCH.md) · [Experiments](EXPERIMENTS.md) · [Roadmap](ROADMAP.md)
+[Workflow and judges](docs/WORKFLOW.md) · [Requirements](PRD.md) · [Design](SDD.md) · [Research](RESEARCH.md) · [Experiments](EXPERIMENTS.md) · [Roadmap](ROADMAP.md)
 
 See [Compute setup](COMPUTE.md) for CUDA and model downloads.
 

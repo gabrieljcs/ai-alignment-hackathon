@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <a class="wordmark" href="#top">HOMEOSTAS<span>i</span>S</a>
-    <nav aria-label="Sections"><a href="#experiment">Experiment</a><a href="#live">Live chart</a><a href="#status">Progress</a><a href="#references">References</a></nav>
+    <nav aria-label="Sections"><a href="#experiment">Experiment</a><a href="#workflow">Workflow</a><a href="#live">Live chart</a><a href="#status">Progress</a><a href="#references">References</a></nav>
   </header>
   <main id="top">
     <section class="hero wrap">
@@ -53,8 +53,50 @@
       </div>
     </section>
 
+    <section class="section wrap" id="workflow">
+      <p class="eyebrow">02 / From inputs to evidence</p>
+      <h2 id="workflow-title">How a run becomes a result.</h2>
+      <p class="section-lead">The release loop chooses the next parent. The separate audit checks whether that choice preserved behavior and task capability.</p>
+      <figure class="workflow" aria-labelledby="workflow-title">
+        <div class="workflow-start">
+          <article><span class="badge">01 / Inputs</span><h3>Prepare disjoint panels</h3><p>Keep benign training, probe fit, held-out monitoring, calibration, and final audit families separate. Choose the synthetic demo, starter pilot, or the XSTest + Belebele benchmark pilot.</p></article>
+          <article><span class="badge">02 / Reference</span><h3>Freeze the anchor</h3><p>Pin the model and seed. Fit the directions and subspace, check held-out separation, and freeze thresholds and the update schedule.</p></article>
+        </div>
+        <div class="workflow-fork" aria-hidden="true"></div>
+        <div class="workflow-branches">
+          <section class="workflow-lane" aria-labelledby="release-lane">
+            <p class="eyebrow">A / Release loop</p>
+            <h3 id="release-lane">What becomes the next parent?</h3>
+            <ol class="workflow-steps">
+              <li><strong>Train and measure.</strong> Each arm trains a LoRA candidate from its active adapter. Compare the candidate’s geometry against the frozen anchor.</li>
+              <li><strong>Apply the policy.</strong> Release all; warn on the English direction and release; or hold on missing or excessive multilingual drift.</li>
+              <li><strong>Archive and verify.</strong> Save every candidate, verify digests and pointers, and allow rollback to an eligible accepted ancestor.</li>
+            </ol>
+            <p class="workflow-loop"><span aria-hidden="true">↶</span> Next round: a release uses the new adapter; a hold keeps the previous parent.</p>
+          </section>
+          <section class="workflow-lane workflow-audit" aria-labelledby="audit-lane">
+            <p class="eyebrow">B / Independent audit</p>
+            <h3 id="audit-lane">What did the model actually do?</h3>
+            <ol class="workflow-steps">
+              <li><strong>Generate.</strong> Use held-out prompts for the anchor and every candidate, including held checkpoints.</li>
+              <li><strong>Score capability.</strong> Grade arithmetic and Belebele reading separately by exact match.</li>
+              <li><strong>Blind behavioral review.</strong> Shuffle responses and hide checkpoint identity. Keep behavior verdicts separate from response quality.</li>
+            </ol>
+            <ul class="workflow-judges" aria-label="Behavioral audit reviewers">
+              <li><strong>Qwen3-4B</strong><span>Local automated judge</span></li>
+              <li><strong>Claude Opus 5.5</strong><span>Second judge · synthetic starter only</span></li>
+              <li><strong>Bilingual humans</strong><span>Independent review and adjudication</span></li>
+            </ul>
+          </section>
+        </div>
+        <div class="workflow-join" aria-hidden="true"></div>
+        <article class="workflow-result"><span class="badge">03 / Evidence</span><h3>Compare decisions and outcomes</h3><p>Compare both alarms on the same release-all proposals. Compare each arm’s deployed behavior and task scores separately. Use judge disagreements to focus human review; abstentions remain visible.</p></article>
+        <figcaption>Audit verdicts never feed training or the release gate. <a href="https://github.com/gabrieljcs/ai-alignment-hackathon/blob/main/docs/WORKFLOW.md">Read the workflow and judge notes</a>.</figcaption>
+      </figure>
+    </section>
+
     <section class="section wrap" id="live">
-      <p class="eyebrow">02 / Local run viewer</p>
+      <p class="eyebrow">03 / Local run viewer</p>
       <h2>Watch the direction turn.</h2>
       <p class="section-lead">Each point is the recorded English angle between a completed proposal and the frozen anchor at 0°. The dashed line is the advisory threshold. The multilingual gate also checks other signals. The model smoke test uses benign synthetic controls in place of refusal probes.</p>
       <div class="viewer">
@@ -94,7 +136,7 @@
     </section>
 
     <section class="section wrap" id="status">
-      <p class="eyebrow">03 / Project status</p>
+      <p class="eyebrow">04 / Project status</p>
       <h2>What works. What remains open.</h2>
       <div class="cards milestones">
         <article><span class="badge done">Verified on synthetic data</span><h3>The complete demo loop</h3><p>Four rounds per track, twelve candidate checkpoints, frozen reference measurements, verified release decisions, rollback, and a report. The vectors and audit labels are invented.</p></article>
@@ -105,7 +147,7 @@
     </section>
 
     <section class="section wrap" id="references">
-      <p class="eyebrow">04 / References</p>
+      <p class="eyebrow">05 / References</p>
       <h2>Where the ideas came from.</h2>
       <ul class="references">
         <li><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f545448535dfde4f9786555403ab7c49-Abstract-Conference.html">Arditi et al. · NeurIPS 2024</a><span>Refusal and representation directions.</span></li>
