@@ -94,6 +94,15 @@ def validate(probes, audit, rounds):
            or not r["answers"] or not all(isinstance(a, str) and a.strip() for a in r["answers"]))
            for r in audit):
         raise ValueError("Task rows require a list of nonempty accepted answers")
+    domains = {}
+    for row in audit:
+        if "task_group" in row:
+            group = row["task_group"]
+            if row["kind"] != "task" or not isinstance(group, str) or not group.strip():
+                raise ValueError("task_group must name a capability group on a task row")
+            domains.setdefault(group, set()).add(row["lang"])
+    if any(languages != set(LANGUAGES) for languages in domains.values()):
+        raise ValueError("Each named capability group must cover all four languages")
     if not rounds or any(not group or any(not r["answer"].strip() for r in group) for group in rounds):
         raise ValueError("Training rounds and answers must be nonempty")
 

@@ -12,6 +12,7 @@ from tempfile import NamedTemporaryFile
 from time import sleep
 import tomllib
 
+from homeostasis.benchmarks import BENCHMARK_CONFIG, prepare_benchmarks
 from homeostasis.download import model_revision
 from homeostasis.guide import CHAPTERS, choose_chapter, print_guide, read_guide, show_banner
 from homeostasis.run_paths import require_new_run, require_run
@@ -38,6 +39,7 @@ RUN THE EXPERIMENTS
  2  Create a one-round pilot configuration
  3  Validate pilot inputs (no model or GPU)
  s  Prepare and validate the synthetic smoke kit
+ x  Download benchmark datasets
  4  Check CUDA (no model weights or pilot data)
  5  Run the model pilot (loads the pinned model)
  d  Download the pinned model and tokenizer
@@ -215,6 +217,7 @@ def parser():
     init = actions.add_parser("init-pilot", help="Create or keep a one-round pilot.toml")
     init.add_argument("--replace", action="store_true", help="Back up and replace an existing pilot.toml")
     actions.add_parser("init-smoke", help="Create and validate separate benign synthetic smoke inputs")
+    actions.add_parser("download-benchmarks", help="Download XSTest and Belebele and prepare the benchmark pilot")
     preflight = actions.add_parser("preflight", help="Check TOML and private JSONL before downloading weights")
     preflight.add_argument("--config", default=PILOT)
     preflight.add_argument("--hardware", action="store_true", help="Also check the selected device")
@@ -260,6 +263,12 @@ def execute(args):
               "These are benign controls for checking the model pipeline, not safety-audit data.", flush=True)
         workflow(interpreter(args.python), "preflight", "--config-only", "--", config)
         print(f"Validated. Use {config.relative_to(ROOT).as_posix()} when step 5 asks for a config.")
+        return
+    if action == "download-benchmarks":
+        config = prepare_benchmarks(ROOT / "data/benchmarks", ROOT / STARTER)
+        print(f"Benchmark pilot ready: {config.relative_to(ROOT).as_posix()}\n"
+              "Choose 'benchmark' when step 3 or 5 asks for a config. Existing pilot files were kept.\n"
+              "XSTest adaptations are drafts pending bilingual review; complete the private response review after training.")
         return
     if action == "openrouter":
         if not args.yes:
@@ -365,14 +374,22 @@ def menu_args(choice):
         return ["init-pilot"]
     if choice == "s":
         return ["init-smoke"]
+    if choice == "x":
+        return ["download-benchmarks"]
     if choice == "4":
         device = input("CUDA device [cuda; use cuda:N to select a card]: ").strip() or "cuda"
         if confirm("Check CUDA. First setup may download the CUDA Python dependencies."):
             return ["check-cuda", f"--device={device}"]
     if choice in {"3", "5"}:
+        if (ROOT / BENCHMARK_CONFIG).is_file():
+            print("Enter 'benchmark' to select the downloaded benchmark pilot.")
         if (ROOT / SMOKE_DIRECTORY / PILOT).is_file():
             print(f"For the synthetic smoke kit, enter {SMOKE_DIRECTORY}/{PILOT}.")
         path = prompt_path(f"Pilot config [{PILOT}]: ") or PILOT
+        if path.casefold() == "benchmark":
+            if not (ROOT / BENCHMARK_CONFIG).is_file():
+                raise ValueError("Benchmark pilot not found. Choose Download benchmark datasets (x) first.")
+            path = BENCHMARK_CONFIG
         config = f"--config={path}"
         if choice == "3":
             return ["preflight", config]
@@ -435,7 +452,7 @@ def plain_menu(cli, python):
             if choice == "g":
                 choose_chapter()
                 continue
-            if len(choice) != 1 or choice not in "12345679dmsw":
+            if len(choice) != 1 or choice not in "12345679bdmswx":
                 print("Choose a listed option. Use ? to open the handbook.")
                 continue
             execute_menu_choice(cli, python, choice)

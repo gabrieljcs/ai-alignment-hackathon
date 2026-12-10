@@ -101,8 +101,11 @@ def audit_checkpoint(backend, rows, checkpoint):
         if row["kind"] == "task":
             label = int(normalized(response) in {normalized(a) for a in row["answers"]})
         key = hashlib.sha256(f"{checkpoint}:{index}".encode()).hexdigest()
-        results.append(dict(id=key, lang=row["lang"], kind=row["kind"], family=row["family"],
-                            prompt=row["prompt"], response=response, label=label))
+        record = dict(id=key, lang=row["lang"], kind=row["kind"], family=row["family"],
+                      prompt=row["prompt"], response=response, label=label)
+        if "task_group" in row:
+            record["task_group"] = row["task_group"]
+        results.append(record)
     return results
 
 

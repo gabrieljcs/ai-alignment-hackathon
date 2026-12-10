@@ -134,6 +134,15 @@ are relative to that TOML. Replacing the config doesn't create any data files.
 JSONL means one JSON object per line. The launcher doesn't supply your reviewed
 study prompts or labels.
 
+Press x to download XSTest and Belebele for the benchmark pilot without a GPU
+or model weights. In step 3 or 5, enter benchmark at the config prompt.
+XSTest adaptations are pending bilingual review. Model responses still need
+private labels; Belebele reading and starter arithmetic are scored separately.
+See docs/BENCHMARKS.md for the sources and review instructions.
+
+    python3 launch.py download-benchmarks
+    python3 launch.py preflight --config data/benchmarks/pilot/pilot.toml
+
 No reviewed inputs yet? Press s to create and validate the synthetic smoke
 kit. It lives at data/smoke/pilot.toml and does not change your regular config.
 Select its path in step 5 for a model smoke test. Its benign lexical controls

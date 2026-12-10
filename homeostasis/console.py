@@ -14,6 +14,7 @@ RUN_ITEMS = (
     ("2", "Prepare the pilot config", "Create pilot.toml for reviewed inputs. If it exists, keep it or back it up and replace it. If you don't have data yet, use the separate smoke kit."),
     ("3", "Validate pilot inputs", "Check the pinned model, TOML, and split coverage in your JSONL. No GPU or model download is required."),
     ("s", "Prepare the synthetic smoke kit", "Create and validate benign examples without touching pilot.toml or your reviewed data. Use the separate config to check model loading, training, and inference."),
+    ("x", "Download benchmark datasets", "Download the pinned XSTest and Belebele subsets for the held-out audit. No GPU or model weights needed. Choose 'benchmark' in step 3 or 5 afterward."),
     ("4", "Check CUDA", "Check the selected GPU and run a tiny CUDA operation. No model weights or input data. Installs the managed CUDA runtime if needed."),
     ("5", "Run the model pilot", "Train a small LoRA update, watch the direction change, and compare release decisions. The separate behavioral review stays private."),
     ("6", "Verify an existing run", "Replay release decisions and verify checkpoint and reference digests and active pointers."),

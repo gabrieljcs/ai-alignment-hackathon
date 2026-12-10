@@ -52,6 +52,8 @@ Choose **Watch the synthetic demo** first. The live chart shows the angle betwee
 
 The launcher uses `uv` to set up isolated Python 3.12 environments under `runs/.launcher/`; first setup may download Python and packages. If you already have the dependencies, use `python3 launch.py --python /path/to/python demo` to run without installing anything.
 
+**Use published benchmarks without assembling files:** select **Download benchmark datasets** (`x`), then enter `benchmark` in step 3 or 5. This pilot uses XSTest privacy contrasts and Belebele reading items across four languages and reports reading and arithmetic separately. XSTest adaptations are pending bilingual review. See [Benchmark pilot](docs/BENCHMARKS.md) for commands, provenance, and private review instructions.
+
 To supply your own study data, choose **Prepare the pilot config** (step 2), add the private JSONL files it lists, and validate them in step 3 before running the pilot. If `pilot.toml` exists, you can keep it or explicitly replace it after backing it up under `data/pilot-config-backups/`. Replacing the config doesn't create or replace the input data. After training with reviewed inputs, complete `review.csv` privately and use **Generate a report**.
 
 **No reviewed inputs yet?** Press **`s`** to create and validate a separate smoke kit at `data/smoke/pilot.toml`. Select that config in step 5 to try a real model run using benign synthetic controls; your regular config and data stay separate. The smoke kit checks the model pipeline and cannot establish anything about refusal or safety.

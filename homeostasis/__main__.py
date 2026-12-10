@@ -64,9 +64,17 @@ def main():
             print(json.dumps(verify_run(args.output), indent=2))
         else:
             result = report(args.output, args.labels)
+            arms = {}
+            for arm, info in result["arms"].items():
+                summary = {"active": info["active"]}
+                if "capability_delta_by_task" in info:
+                    summary["task_delta_by_task"] = info["capability_delta_by_task"]
+                    summary["task_accuracy"] = {task: scores["macro"] for task, scores in info["deployed"]["capability"].items()}
+                else:
+                    summary["task_delta"] = info["capability_delta"]
+                arms[arm] = summary
             print(json.dumps({"backend": result["backend"], "same_proposals": result["same_proposals"],
-                              "arms": {arm: {"active": info["active"], "task_delta": info["capability_delta"]}
-                                       for arm, info in result["arms"].items()}}, indent=2))
+                              "arms": arms}, indent=2))
     except (OSError, ValueError, KeyError, ImportError) as error:
         parser.exit(1, f"HOMEOSTASIS: {error}\n")
 
