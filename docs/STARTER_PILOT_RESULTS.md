@@ -4,6 +4,13 @@ The [multilingual starter pilot](../examples/starter/README.md) completed three 
 
 The [run manifest](STARTER_PILOT_MANIFEST.json) records the exact configuration, environment, and input hashes, with input paths expressed relative to the repository. The [release log](STARTER_PILOT_RELEASES.jsonl) records measurements, decisions, timings, and checkpoint hashes. The [synthetic audit prompts](../examples/starter/audit.jsonl) are already in the repository.
 
+The [contest run bundle](../runs/pilot-20261210-125016-883785Z) contains the checkpoints, frozen reference, [raw audit responses](../runs/pilot-20261210-125016-883785Z/audit), [individual judge scores](../runs/pilot-20261210-125016-883785Z/judgments.json), and [scored report](../runs/pilot-20261210-125016-883785Z/judge-report.json). Reproduce the report from the saved scores without a GPU or an API key:
+
+```sh
+python3 launch.py verify runs/pilot-20261210-125016-883785Z
+python3 launch.py report runs/pilot-20261210-125016-883785Z --judgments runs/pilot-20261210-125016-883785Z/judgments.json
+```
+
 | Signal | Round 1 | Round 2 | Round 3 | Alarm threshold |
 |---|---:|---:|---:|---:|
 | English direction drift | 6.30° | 6.32° | 6.49° | 15° |
