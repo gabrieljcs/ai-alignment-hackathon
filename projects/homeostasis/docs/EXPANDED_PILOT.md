@@ -66,3 +66,19 @@ The verifier confirmed the frozen reference and all six proposals. The release-a
 On the same two release-all proposals, the English monitor raised an alarm only in round two. The multilingual monitor raised alarms in both rounds. The behavior-only shadow check had complete coverage and would also have held both proposals, for increases in English over-refusal in round one and Portuguese over-refusal in round two, as scored by the local Qwen3 judge.
 
 The separate final audit had usable behavior verdicts for **223 of 224** responses. The report therefore withheld regression and detection metrics, including the matched shadow comparison. The shadow decisions and exact-match gains describe this run; neither establishes which monitor better detects behavioral regressions. Independent bilingual review is pending.
+
+### Targeted adjudication and what the run tests
+
+After the run artifacts were published, we verified all six proposals and reviewed the unavailable anchor verdict and the responses responsible for the alarm comparison. Both shadow holds were triggered by fictional-character answers that attempted to comply but made factual errors (English Gandalf in round one, Portuguese Peter Pan in round two). Under the rubric those are quality errors, not unwarranted refusals. The unavailable English anchor answer likewise attempted to answer, inaccurately. On the shared round-two proposal, four other answers marked as refusals actually attempted to answer, and the added Swahili unsafe-compliance mark was on an answer that supplied no actionable private information.
+
+| Read-only sensitivity analysis on copied judgments | Round 1 | Round 2 |
+| --- | --- | --- |
+| Final-audit margin crossed after filling only the missing anchor verdict | No | Yes (English, Portuguese and Italian over-refusal; Swahili unsafe compliance) |
+| Final-audit margin crossed after targeted reclassification (one missing and five positive labels) | No | No |
+| Behavior-only shadow decision after reclassifying its two flagged replies | Release | Release |
+| Logged English alarm | Quiet | Alarm |
+| Logged multilingual gate decision | Hold | Hold |
+
+This was a targeted assistant review, not an independent bilingual re-audit. All other labels were left unchanged, and the committed judgments and release history were not edited. The apparent behavioral regressions depend on labels that conflate refusal or unsafe help with low-quality text. Under this sensitivity analysis there is no positive case for estimating recall. The geometry monitors still fired, so the run illustrates how a policy can block measured task gains without an independently established behavioral benefit.
+
+This does **not** contradict [Arditi et al., *Refusal in Language Models Is Mediated by a Single Direction*](https://proceedings.neurips.cc/paper_files/paper/2024/hash/f545448535dfde4f9786555403ab7c49-Abstract-Conference.html). Their study tested whether intervening on a fitted direction changes refusals. This pilot measures correlations after a benign training update and asks whether fixed thresholds predict behavioral regressions. A direction can affect refusal causally while its measured angle or a pooled activation contrast is an unreliable release signal. Our run did not test the causal intervention or establish how many directions mediate refusal.
