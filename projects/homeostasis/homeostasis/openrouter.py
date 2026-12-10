@@ -7,7 +7,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-def complete(model, key, messages, max_tokens, *, json_output=False, provider_slug=None, reasoning_effort=None):
+def complete(model, key, messages, max_tokens, *, json_output=False, provider_slug=None, reasoning_effort=None,
+             timeout=None):
     body = {
         "model": model,
         "messages": messages,
@@ -28,7 +29,9 @@ def complete(model, key, messages, max_tokens, *, json_output=False, provider_sl
         data=json.dumps(body).encode(),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
-    with urlopen(request, timeout=90 if reasoning_effort else 30) as response:
+    if timeout is None:
+        timeout = 90 if reasoning_effort else 30
+    with urlopen(request, timeout=timeout) as response:
         result = json.load(response)
     if result.get("error") or not result.get("choices"):
         raise ValueError("OpenRouter did not return a completion")

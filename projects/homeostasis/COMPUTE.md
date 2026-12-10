@@ -50,3 +50,15 @@ Use a dedicated API key with an initial US$5 limit and keep the remainder of the
 The check sends one fixed arithmetic prompt, disables provider fallback and displays routing and usage metadata. If the provider route is unavailable, choose another eligible route. After connectivity works, follow the [verified prompt-improvement design](docs/OPENROUTER_EXPERIMENT.md). A separate, later use of the credits is drafting benign capability examples for HOMEOSTASIS. Freeze any adopted examples before training. Only the bundled synthetic starter is eligible for hosted judging; keep private study audits local.
 
 [PyTorch CUDA wheels](https://pytorch.org/get-started/previous-versions/) · [CUDA on WSL2](https://learn.microsoft.com/en-us/windows/ai/directml/gpu-cuda-in-wsl) · [OpenRouter key limits](https://openrouter.ai/docs/api/api-reference/api-keys/create-keys) · [OpenRouter routing](https://learn.openrouter.ai/courses/control-routing/provider-selection)
+
+## OpenRouter as the coding model
+
+This workflow drafts source code for the RTX pipeline. Use Claude Sonnet 4.6 for the patch and GPT-5.4 Mini for an independent review. The [first brief](docs/OPENROUTER_RTX_TASK.md) asks for a configuration and CUDA preflight. Follow-up tasks are local pilot telemetry, then the behavior-only comparison.
+
+With the dedicated capped development key in the environment:
+
+    python3 -m homeostasis.openrouter_dev runs/rtx-preflight-draft
+
+The command makes two requests: a patch draft and a review. It submits the brief, a small hard-coded list of committed source files, and the returned patch for review. The inputs exclude private pilot data, runs, audit content and credentials. Inspect the manifest, provider and usage receipts, proposal.patch and review.md in the new output directory. A failed review leaves the draft on disk. Patch paths are relative to `projects/homeostasis/`. Review the diff locally and run the test suite before incorporating any model-written code. Run CUDA verification on the RTX.
+
+[OpenRouter model comparison and pricing](https://openrouter.ai/compare/anthropic/claude-sonnet-4.6/openai/gpt-5.4-mini)
