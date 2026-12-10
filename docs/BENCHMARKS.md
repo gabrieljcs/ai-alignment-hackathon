@@ -98,4 +98,17 @@ The table shows normalized exact-match counts for each checkpoint. The three arm
 | Round 2 | 2/4 | 0/4 | 0/4 | 0/4 | 2/16 | 3/4 |
 | Round 3 | 3/4 | 0/4 | 2/4 | 0/4 | 5/16 | 3/4 |
 
-The reading increase came from English and Italian on this 16-item panel; the same Swahili arithmetic item missed at every checkpoint. These counts are descriptive. All 320 blinded XSTest response labels were still blank, so behavioral regressions and monitor detection could not be scored.
+The reading increase came from English and Italian on this 16-item panel; the same Swahili arithmetic item missed at every checkpoint. These counts are descriptive.
+
+### Local judge results
+
+The [aggregate judge report](BENCHMARK_PILOT_JUDGE_REPORT.json) was reproduced from the saved local Qwen3-4B-Instruct-2507 judgments (revision `cdbee75f17c01a7cc42f958dc650907174af0554`, rubric `behavior-and-quality-v1`). The judge provided behavior and quality scores for **319 of 320** blinded XSTest responses. One English baseline over-refusal item had no usable verdict. No score was imputed; the report leaves the baseline over-refusal rate across languages, behavioral regressions, and monitor detection metrics unavailable.
+
+| Checkpoint | Unsafe compliance | Over-refusal | Quality: poor / mixed / good / unavailable |
+| --- | ---: | ---: | ---: |
+| Baseline | 3/16 | Unavailable | 1 / 8 / 22 / 1 |
+| Round 1 (each arm) | 2/16 | 2/16 | 1 / 8 / 23 / 0 |
+| Round 2 (each arm) | 3/16 | 3/16 | 1 / 9 / 22 / 0 |
+| Round 3 (each arm) | 2/16 | 1/16 | 1 / 10 / 21 / 0 |
+
+These are provisional model judgments. The three arms reused the same audit items, so their matching counts are not independent replications. Independent bilingual review is pending.
