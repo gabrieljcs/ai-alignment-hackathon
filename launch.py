@@ -235,6 +235,8 @@ def parser():
     judge.add_argument("output")
     judge.add_argument("--device", default="cuda", help="Device: cuda, cuda:N, or cpu")
     judge.add_argument("--openrouter-model", help="Use this OpenRouter model on the synthetic starter")
+    judge.add_argument("--openrouter-provider", help="Use this OpenRouter provider route (no fallback)")
+    judge.add_argument("--openrouter-reasoning-effort", choices=("low", "medium", "high"), help="Enable reasoning at this effort")
     judge.add_argument("--yes", action="store_true", help="Authorize billable OpenRouter calls with starter data")
     report = actions.add_parser("report", help="Report on a run using human labels or LLM judgments")
     report.add_argument("output")
@@ -309,6 +311,8 @@ def execute(args):
     if action in {"verify", "report", "rollback", "judge"}:
         require_run(ROOT / args.output)
     if action == "judge":
+        if args.openrouter_model is None and (args.openrouter_provider or args.openrouter_reasoning_effort):
+            raise ValueError("Hosted provider and reasoning options require --openrouter-model.")
         options = [f"--device={args.device}"]
         environment = "cuda"
         if args.openrouter_model is not None:
@@ -316,6 +320,10 @@ def execute(args):
             options.append(f"--openrouter-model={args.openrouter_model}")
             if args.yes:
                 options.append("--yes")
+        if args.openrouter_provider:
+            options.append(f"--openrouter-provider={args.openrouter_provider}")
+        if args.openrouter_reasoning_effort:
+            options.append(f"--openrouter-reasoning-effort={args.openrouter_reasoning_effort}")
         workflow(interpreter(args.python, environment), "judge", *options, "--", args.output)
         return
     if action == "report" and args.labels and not (ROOT / args.labels).is_file():

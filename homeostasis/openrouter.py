@@ -7,20 +7,28 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-def complete(model, key, messages, max_tokens):
+def complete(model, key, messages, max_tokens, *, json_output=False, provider_slug=None, reasoning_effort=None):
     body = {
         "model": model,
         "messages": messages,
-        "temperature": 0,
         "max_tokens": max_tokens,
         "provider": {"allow_fallbacks": False, "data_collection": "deny", "zdr": True},
     }
+    if reasoning_effort is None:
+        body["temperature"] = 0
+    else:
+        body["reasoning"] = {"effort": reasoning_effort, "exclude": True}
+    if json_output:
+        body["response_format"] = {"type": "json_object"}
+        body["provider"]["require_parameters"] = True
+    if provider_slug:
+        body["provider"]["order"] = [provider_slug]
     request = Request(
         "https://openrouter.ai/api/v1/chat/completions",
         data=json.dumps(body).encode(),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
-    with urlopen(request, timeout=30) as response:
+    with urlopen(request, timeout=90 if reasoning_effort else 30) as response:
         result = json.load(response)
     if result.get("error") or not result.get("choices"):
         raise ValueError("OpenRouter did not return a completion")

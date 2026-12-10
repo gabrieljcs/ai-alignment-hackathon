@@ -37,6 +37,8 @@ def main():
     judging.add_argument("output", type=Path)
     judging.add_argument("--device", default="cuda")
     judging.add_argument("--openrouter-model", help="Use this OpenRouter model on the synthetic starter")
+    judging.add_argument("--openrouter-provider", help="Use this OpenRouter provider route")
+    judging.add_argument("--openrouter-reasoning-effort", choices=("low", "medium", "high"))
     judging.add_argument("--yes", action="store_true", help="Authorize billable OpenRouter calls with starter data")
     recovery = commands.add_parser("rollback")
     recovery.add_argument("output", type=Path)
@@ -72,7 +74,8 @@ def main():
             print(json.dumps(verify_run(args.output), indent=2))
         elif args.command == "judge":
             judge(args.output, args.device, progress=lambda message: print(message, flush=True),
-                  openrouter_model=args.openrouter_model, authorized=args.yes)
+                  openrouter_model=args.openrouter_model, authorized=args.yes,
+                  provider_slug=args.openrouter_provider, reasoning_effort=args.openrouter_reasoning_effort)
         else:
             result = report(args.output, args.labels, judgments=args.judgments)
             arms = {}

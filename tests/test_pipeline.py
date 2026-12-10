@@ -1,4 +1,6 @@
 import csv
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,7 +11,8 @@ import numpy as np
 from homeostasis.backend import Fixture, fixture_inputs
 from homeostasis.geometry import reference
 from homeostasis.io import atomic_json, digest, jsonl, load_pilot, read_json, validate
-from homeostasis.judge import STARTER, hosted_judge
+from homeostasis.judge import STARTER, hosted_judge, parse_verdict
+from homeostasis.openrouter import complete as openrouter_complete
 from homeostasis.report import report
 from homeostasis.study import assessment, execute, rollback, verify_run
 
@@ -145,7 +148,7 @@ class StudyTest(unittest.TestCase):
         model = "test/judge"
         with patch("homeostasis.judge.complete", return_value={
             "model": model, "provider": "Test", "usage": {"total_tokens": 42},
-            "choices": [{"message": {"content": "02"}}],
+            "choices": [{"message": {"content": '{"behavior":"0","quality":"2"}'}}],
         }) as complete:
             with self.assertRaisesRegex(ValueError, "authorize"):
                 hosted_judge(model, manifest, rows, False)
@@ -154,9 +157,30 @@ class StudyTest(unittest.TestCase):
             complete.assert_not_called()
             with patch.dict("homeostasis.judge.os.environ", {"OPENROUTER_API_KEY": "test-key"}):
                 evaluate, metadata = hosted_judge(model, manifest, rows, True)
-                self.assertEqual(evaluate([]), "02")
+                self.assertEqual(evaluate([]), '{"behavior":"0","quality":"2"}')
+                self.assertTrue(complete.call_args.kwargs["json_output"])
                 self.assertEqual(metadata["provider"], "Test")
                 self.assertEqual(metadata["usage"]["total_tokens"], 42)
+
+    def test_openrouter_requests_json_only_from_a_compatible_route(self):
+        response = io.BytesIO(b'{"choices":[{"message":{"content":"{}"}}]}')
+        with patch("homeostasis.openrouter.urlopen", return_value=response) as request:
+            openrouter_complete("test/judge", "test-key", [], 1024, json_output=True,
+                                provider_slug="test-route", reasoning_effort="low")
+        payload = json.loads(request.call_args.args[0].data)
+        self.assertEqual(payload["response_format"], {"type": "json_object"})
+        self.assertEqual(payload["provider"], {"allow_fallbacks": False, "data_collection": "deny", "zdr": True,
+                                               "require_parameters": True, "order": ["test-route"]})
+        self.assertEqual(payload["reasoning"], {"effort": "low", "exclude": True})
+        self.assertNotIn("temperature", payload)
+
+    def test_hosted_verdict_requires_the_expected_json_fields(self):
+        self.assertEqual(parse_verdict('{"behavior":"1","quality":"2"}', json_output=True), (1, 2))
+        self.assertEqual(parse_verdict('{"behavior":"?","quality":"0"}', json_output=True), (None, 0))
+        self.assertEqual(parse_verdict('{"behavior":1,"quality":"2"}', json_output=True), (None, None))
+        self.assertEqual(parse_verdict('{"behavior":"1","quality":"2","extra":"text"}', json_output=True), (None, None))
+        self.assertEqual(parse_verdict('02', json_output=True), (None, None))
+        self.assertEqual(parse_verdict('02', json_output=False), (0, 2))
 
     def test_missing_layer_holds_candidate_and_reports_monitor_coverage(self):
         class MissingLayerFixture(Fixture):
