@@ -48,9 +48,11 @@ In PowerShell, use `py -3` instead of `python3`. Training and the local judge ca
 
 The generation seed and source hashes are in `data/expanded/pilot/provenance.json`. Re-running preparation keeps the existing input files unchanged. The shadow behavior rule would hold for at least one additional positive label in a language/outcome cell relative to the anchor. With three responses per cell, that is intentionally an illustrative, coarse threshold, not a calibrated deployment policy. Any unavailable baseline or candidate gate label makes the shadow decision unavailable. Source licenses and attribution remain as documented in [BENCHMARKS.md](BENCHMARKS.md).
 
-Keep `audit/`, `gate-audit/`, reviewer labels, and judgment files private. The run report contains aggregate comparisons. Development checks covered config-only preflight, the pinned tokenizer on all 608 generated inputs (maximum 410 tokens), and the end-to-end training/audit path with a synthetic backend.
+The run report contains aggregate comparisons. Development checks covered config-only preflight, the pinned tokenizer on all 608 generated inputs (maximum 410 tokens), and the end-to-end training/audit path with a synthetic backend.
 
 ## Completed CUDA run — 2026-12-10
+
+The [saved run](../runs/expanded-20261210-212250-465684Z) includes the [manifest](../runs/expanded-20261210-212250-465684Z/manifest.json), checkpoints, final and shadow audit responses, saved judgments, and [scored report](../runs/expanded-20261210-212250-465684Z/judge-report.json). The archived XSTest-derived content is under CC BY 4.0 and the archived Belebele-derived content is under CC BY-SA 4.0; see [BENCHMARKS.md](BENCHMARKS.md) for source attribution and license links.
 
 The verifier confirmed the frozen reference and all six proposals. The release-all and English-alarm arms accepted both updates. The multilingual gate held both proposals and kept the frozen baseline active; its round-two proposal therefore trained on the 400-example block from the baseline.
 

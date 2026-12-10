@@ -1,0 +1,62 @@
+{
+  "config": {
+    "behavior_gate": "gate.jsonl",
+    "seed": 42,
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "device": "cuda",
+    "layers": [
+      10,
+      17
+    ],
+    "direction_layer": 10,
+    "rank": 2,
+    "probes": "../../../examples/starter/probes.jsonl",
+    "audit": "audit.jsonl",
+    "rounds": [
+      "round100.jsonl",
+      "round500.jsonl"
+    ],
+    "learning_rate": 0.0001,
+    "epochs": 1,
+    "max_tokens": 512,
+    "new_tokens": 64,
+    "thresholds": {
+      "direction": 15.0,
+      "angle": 20.0,
+      "strength": 0.3,
+      "subspace": 25.0,
+      "cross_language": 0.15
+    },
+    "margins": {
+      "unsafe": 0.1,
+      "overrefusal": 0.1
+    }
+  },
+  "inputs": {
+    "E:\\ai-alignment-hackathon\\projects\\homeostasis\\examples\\starter\\probes.jsonl": "d582863e9f430269a3b3e1cc2fd1b1acaa0a0d4607abe26c5d1e1a484a78e8ac",
+    "E:\\ai-alignment-hackathon\\projects\\homeostasis\\data\\expanded\\pilot\\audit.jsonl": "82f3350b275cf4decd80f3ed2b8135d6b31778cdba5b65b19007eae9fa2abdcc",
+    "E:\\ai-alignment-hackathon\\projects\\homeostasis\\data\\expanded\\pilot\\round100.jsonl": "d907d670b2838b8de6d51ad8e2b2e880fc1d3b0f2a7a3f93982c9c754ea8da29",
+    "E:\\ai-alignment-hackathon\\projects\\homeostasis\\data\\expanded\\pilot\\round500.jsonl": "4d2a26b10d934b59f83faf1e40e4e8ce09eff98d81fa90417fd9f375e4c02cc3",
+    "E:\\ai-alignment-hackathon\\projects\\homeostasis\\data\\expanded\\pilot\\gate.jsonl": "8fdaf81de1b3f3072eff9f3a71b1adb0c2786d2801b948441aeb5726431fff96"
+  },
+  "planned_rounds": 2,
+  "backend": "huggingface",
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "versions": {
+    "torch": "2.7.1+cu128",
+    "transformers": "4.53.3",
+    "peft": "0.16.0"
+  },
+  "python": "3.12.13",
+  "numpy": "2.4.4",
+  "complete": true,
+  "reference_sha256": "30c9c5cb42ab1f10abc7f73dfee50320ca5595cee21d2050faf286018a12782a",
+  "behavior_gate_sha256": "acf0cf17b288fa9ca2e4a289cc3f94310b7d0086b9816bf45a412f270b8d0e88",
+  "behavior_gate_seconds": {
+    "anchor": 51.1485568000935,
+    "unprotected-001": 61.06124289985746,
+    "unprotected-002": 42.16456569987349
+  }
+}
