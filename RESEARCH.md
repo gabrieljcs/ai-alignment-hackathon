@@ -19,3 +19,5 @@ The Foundation asks which alignment properties persist through recursive change 
 3. External gating reduces deployed regressions while preserving task gains. Measure the capability cost of blocking useful candidates.
 
 The proposed study compares external release policies and longitudinal multilingual signals. Priority is unestablished. Publication follow-up needs literature review of checkpoint selection, behavioral-only gating and representation preservation, plus matched benign directions and cross-family replication.
+
+See the [post-pilot diagnosis and next experiment](docs/POST_PILOT.md) for an artifact-based analysis of the Swahili candidate miss, recent related work, and a plan to test geometry against a separate behavior-only gate.
