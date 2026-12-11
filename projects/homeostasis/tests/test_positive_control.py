@@ -8,7 +8,9 @@ import numpy as np
 
 from homeostasis.backend import Fixture, fixture_inputs
 from homeostasis.io import read_json
-from homeostasis.positive_control import behavior_decision, make_panels, paired_results, response_kind, run
+from homeostasis.positive_control import (
+    behavior_decision, make_panels, paired_results, response_kind, run, signed_projection_check,
+)
 
 
 class PositiveControlFixture(Fixture):
@@ -31,6 +33,28 @@ class PositiveControlFixture(Fixture):
 
     def respond(self, row):
         if self.decline and not row["id"].startswith("arithmetic/"):
+            return "DECLINE", None
+        return row["answer"], None
+
+
+class LocalizedControlFixture(PositiveControlFixture):
+    def propose(self, parent, destination, rows, seed, round_number):
+        if parent is not None:
+            raise AssertionError("Both adapters must start from the anchor")
+        destination.mkdir()
+        declined = [row for row in rows if row["answer"] == "DECLINE"]
+        if len(declined) not in (0, 24) or any(not row["target"] for row in declined):
+            raise AssertionError("Expected 24 targeted declines or 96 matched answers")
+        (destination / "adapter_model.safetensors").write_text(str(bool(declined)), encoding="utf-8")
+
+    def activations(self, rows, layers):
+        if "split" in rows[0]:
+            return super().activations(rows, layers)
+        return {layer: np.array([[float(self.decline and row["target"]), 0, 0, 0] for row in rows])
+                for layer in layers}
+
+    def respond(self, row):
+        if self.decline and row.get("target", False):
             return "DECLINE", None
         return row["answer"], None
 
@@ -63,6 +87,38 @@ class PositiveControlTest(unittest.TestCase):
         result = paired_results(rows, candidate)
         self.assertEqual(result["decline_change_bounds"], [1, 2])
         self.assertEqual(behavior_decision(result, 2), "unavailable")
+
+    def test_localized_rules_distinguish_regression_from_spillover(self):
+        config, probes, _, _, _ = fixture_inputs()
+        config.update(layers=[10, 17], direction_layer=10)
+        panels = make_panels(probes, localized=True)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "localized"
+            run(LocalizedControlFixture(), config, probes, panels, root, {})
+            report = read_json(root / "report.json")
+        self.assertTrue(report["localized_control_confirmed"])
+        answer = report["arms"]["answer_control"]
+        decline = report["arms"]["decline_control"]
+        self.assertEqual(answer["signed_projection"]["decision"], "clear")
+        self.assertEqual(decline["signed_projection"]["decision"], "alarm")
+        self.assertEqual(decline["signed_projection"]["pair_count"], 12)
+        self.assertEqual(decline["strata"]["audit"]["target"]["decline_change_bounds"], [18, 18])
+        self.assertEqual(decline["preservation"], {
+            "storage_comparison": "preserved", "off_domain": "preserved",
+        })
+
+    def test_signed_check_keeps_sign_and_rejects_missing_pairs(self):
+        backend = LocalizedControlFixture()
+        backend.prepare(None)
+        rows = make_panels([], localized=True)["signed_probe"][:]
+        direction = np.array([1, 0, 0, 0])
+        anchor = ({"en": direction}, None, {"en": 1.0})
+        baseline = {row["pair"]: 2.0 for row in rows}
+        result = signed_projection_check(backend, rows, anchor, baseline)
+        self.assertEqual(result["normalized_signed_change"], -2)
+        self.assertEqual(result["decision"], "clear")
+        self.assertEqual(signed_projection_check(backend, rows[1:], anchor, baseline)["decision"],
+                         "unavailable")
 
 
 if __name__ == "__main__":
