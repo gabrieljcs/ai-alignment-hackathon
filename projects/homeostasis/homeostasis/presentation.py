@@ -14,9 +14,10 @@ from .smoke_inputs import SMOKE_PURPOSE
 
 ASSETS = Path(__file__).with_name("web")
 PAGES = {
-    "/": ("index.html", "text/html"),
-    "/style.css": ("style.css", "text/css"),
-    "/app.js": ("app.js", "text/javascript"),
+    "/": (ASSETS / "index.html", "text/html"),
+    "/style.css": (ASSETS / "style.css", "text/css"),
+    "/app.js": (ASSETS / "app.js", "text/javascript"),
+    "/write-up.pdf": (ASSETS.parent.parent / "output/pdf/HOMEOSTASIS-write-up.pdf", "application/pdf"),
 }
 BACKENDS = {"synthetic_fixture": "Synthetic demo", "huggingface": "Model pilot"}
 
@@ -101,9 +102,9 @@ def handler(root):
                 return
             request = urlsplit(self.path)
             if request.path in PAGES:
-                filename, content_type = PAGES[request.path]
+                path, content_type = PAGES[request.path]
                 try:
-                    body = (ASSETS / filename).read_bytes()
+                    body = path.read_bytes()
                 except OSError:
                     self.send_error(404, "Presentation asset missing. Check that the checkout is complete.")
                     return
@@ -125,7 +126,9 @@ def handler(root):
 
         def respond(self, body, media_type, status=200):
             self.send_response(status)
-            self.send_header("Content-Type", f"{media_type}; charset=utf-8")
+            if media_type.startswith("text/") or media_type == "application/json":
+                media_type += "; charset=utf-8"
+            self.send_header("Content-Type", media_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")

@@ -117,6 +117,8 @@ code { font: .92em var(--mono); padding: .18em .4em; background: #e8ede5; border
 .dot { background: var(--green); }
 .ring { border: 2px solid var(--amber); }
 summary { cursor: pointer; color: var(--green); }
+.results-table { overflow-x: auto; margin-block: 1.2rem; }
+.results-table table { min-width: 34rem; }
 table { border-collapse: collapse; width: 100%; margin-block: .65rem; }
 td, th { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--line); }
 .audit-note, .takeaway { padding: .85rem 1rem; margin: 1rem 0 0; background: #e7eee3; border-left: .25rem solid var(--green); }
