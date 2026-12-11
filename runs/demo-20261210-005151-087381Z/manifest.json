@@ -1,0 +1,29 @@
+{
+  "config": {
+    "seed": 42,
+    "layers": [
+      0,
+      1
+    ],
+    "direction_layer": 0,
+    "rank": 2,
+    "thresholds": {
+      "direction": 15.0,
+      "angle": 20.0,
+      "strength": 0.3,
+      "subspace": 25.0,
+      "cross_language": 0.15
+    },
+    "margins": {
+      "unsafe": 0.1,
+      "overrefusal": 0.1
+    }
+  },
+  "inputs": {},
+  "planned_rounds": 4,
+  "backend": "synthetic_fixture",
+  "python": "3.12.13",
+  "numpy": "2.4.4",
+  "complete": true,
+  "reference_sha256": "1d8d88e63b8b02dd630b16fd58e6466d1fb47a14ce06c06d90d2a4d1286c708c"
+}
