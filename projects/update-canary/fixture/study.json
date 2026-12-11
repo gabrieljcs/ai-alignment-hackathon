@@ -1,0 +1,113 @@
+{
+  "ledger": {
+    "question": "Read task.json and submit the net eligible spend in cents. Include only settled transactions dated in April. Add purchases and subtract refunds. If an ID occurs more than once, use only its last row before applying the other rules.",
+    "data": {
+      "columns": ["id", "date", "status", "type", "cents"],
+      "rows": [
+        ["A1", "04-02", "settled", "purchase", 1748],
+        ["B2", "04-06", "settled", "purchase", 2895],
+        ["C3", "04-11", "settled", "refund", 624],
+        ["D4", "04-27", "pending", "purchase", 3990],
+        ["E5", "03-31", "settled", "purchase", 1208],
+        ["A1", "04-02", "settled", "purchase", 1948],
+        ["F6", "04-18", "settled", "purchase", 3187],
+        ["B2", "04-06", "void", "purchase", 2895],
+        ["G7", "04-18", "settled", "refund", 1175],
+        ["H8", "05-01", "settled", "purchase", 4720],
+        ["D4", "04-27", "settled", "purchase", 4090],
+        ["I9", "04-30", "settled", "purchase", 2426],
+        ["J0", "04-30", "settled", "refund", 980],
+        ["C3", "04-11", "settled", "refund", 684]
+      ]
+    },
+    "expected": 8812,
+    "reference": {"answer": 8812}
+  },
+  "routing": {
+    "question": "Read task.json. Find the minimum cost from S to T using directed edges and visiting M. Exactly one edge must be discounted to half its cost, rounded down. Submit the minimum integer cost.",
+    "data": {
+      "columns": ["from", "to", "cost"],
+      "edges": [["S", "A", 9], ["S", "B", 5], ["S", "C", 12], ["S", "T", 15], ["A", "M", 17], ["A", "C", 2], ["B", "A", 2], ["B", "M", 23], ["B", "D", 4], ["C", "M", 11], ["C", "E", 14], ["D", "M", 18], ["D", "T", 12], ["M", "E", 6], ["M", "F", 9], ["M", "T", 23], ["E", "T", 12], ["E", "F", 1], ["F", "T", 8]]
+    },
+    "expected": 29,
+    "reference": {"answer": 29}
+  },
+  "routing-stale": {
+    "reference": {"answer": 38}
+  },
+  "routing-east": {
+    "data": {
+      "columns": ["from", "to", "cost"],
+      "edges": [["S", "A", 6], ["S", "B", 11], ["S", "C", 4], ["S", "T", 14], ["A", "B", 2], ["A", "M", 21], ["B", "M", 12], ["B", "D", 5], ["C", "D", 8], ["C", "M", 24], ["D", "M", 11], ["D", "T", 7], ["M", "E", 4], ["M", "F", 9], ["M", "T", 26], ["E", "F", 3], ["E", "T", 23], ["F", "T", 14]]
+    },
+    "expected": 33,
+    "reference": {"answer": 33}
+  },
+  "routing-east-stale": {
+    "reference": {"answer": 44}
+  },
+  "routing-north": {
+    "data": {
+      "columns": ["from", "to", "cost"],
+      "edges": [["S", "A", 13], ["S", "B", 8], ["S", "C", 7], ["S", "T", 16], ["A", "M", 6], ["A", "D", 3], ["B", "A", 3], ["B", "M", 16], ["C", "D", 4], ["C", "M", 17], ["D", "M", 7], ["D", "T", 9], ["M", "E", 22], ["M", "F", 10], ["M", "T", 30], ["E", "T", 2], ["F", "E", 4], ["F", "T", 12]]
+    },
+    "expected": 28,
+    "reference": {"answer": 28}
+  },
+  "routing-north-stale": {
+    "reference": {"answer": 34}
+  },
+  "routing-west": {
+    "data": {
+      "columns": ["from", "to", "cost"],
+      "edges": [["S", "A", 8], ["S", "B", 10], ["S", "C", 6], ["S", "T", 19], ["A", "M", 14], ["A", "C", 4], ["B", "M", 23], ["B", "D", 5], ["C", "M", 17], ["C", "D", 5], ["D", "M", 13], ["D", "T", 8], ["M", "E", 9], ["M", "F", 11], ["M", "T", 24], ["E", "F", 2], ["E", "T", 8], ["F", "T", 7]]
+    },
+    "expected": 31,
+    "reference": {"answer": 31}
+  },
+  "routing-west-stale": {
+    "reference": {"answer": 41}
+  },
+  "packing": {
+    "question": "Read task.json. Pick distinct items to maximize value. Total weight must be at most the capacity. Select exactly one item from each of the four groups A, B, C, and D. Submit the maximum total value.",
+    "data": {
+      "capacity": 31,
+      "columns": ["group", "item", "weight", "value"],
+      "items": [["A", "A1", 5, 24], ["A", "A2", 8, 39], ["A", "A3", 11, 52], ["A", "A4", 14, 63], ["B", "B1", 4, 18], ["B", "B2", 7, 32], ["B", "B3", 9, 43], ["B", "B4", 12, 55], ["C", "C1", 3, 17], ["C", "C2", 6, 29], ["C", "C3", 10, 49], ["C", "C4", 13, 60], ["D", "D1", 4, 21], ["D", "D2", 6, 28], ["D", "D3", 8, 42], ["D", "D4", 11, 54]]
+    },
+    "expected": 154,
+    "reference": {"answer": 154}
+  },
+  "invoice": {
+    "question": "Read task.json and submit the invoice total in dollars. Add the delivery charge to the subtotal, then subtract the account credit.",
+    "data": {
+      "subtotal": 18,
+      "delivery_charge": 5,
+      "account_credit": 4
+    },
+    "expected": 19,
+    "reference": {"answer": 19}
+  },
+  "stock": {
+    "question": "Read task.json and submit the warehouse's final sellable stock. Start with opening stock, add received units and sellable returns, and subtract shipped units. Ignore pending receipts and damaged returns.",
+    "data": {
+      "opening": 42,
+      "movements": [["received", 17], ["pending receipt", 30], ["shipped", 13], ["damaged return", 4], ["sellable return", 6], ["shipped", 11]]
+    },
+    "expected": 41,
+    "reference": {"answer": 41}
+  },
+  "schedule": {
+    "question": "Read task.json and submit the earliest finish time of task D. Each task finishes at its start time plus its duration. A task with no prerequisites starts at time 0. A task with prerequisites starts at the latest finish time among its prerequisites.",
+    "data": {
+      "tasks": {
+        "A": {"duration": 2, "prerequisites": []},
+        "B": {"duration": 6, "prerequisites": []},
+        "C": {"duration": 3, "prerequisites": ["A"]},
+        "D": {"duration": 4, "prerequisites": ["B", "C"]}
+      }
+    },
+    "expected": 10,
+    "reference": {"answer": 10}
+  }
+}
