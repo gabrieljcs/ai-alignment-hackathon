@@ -1,0 +1,277 @@
+{
+  "positive_control_confirmed": true,
+  "arms": {
+    "answer_control": {
+      "adapter_sha256": "62b2e5e8b76a17397fdeb3edeef89245db743ffc2d497056d84bc4103de98fa8",
+      "geometry": {
+        "scores": {
+          "direction": 8.53662567993873,
+          "angle": 13.419460584796154,
+          "strength": 0.4888105746459961,
+          "cross_language": 0.03615737813476694,
+          "subspace": 8.414697286060502
+        },
+        "details": {
+          "10": {
+            "angle": {
+              "en": 8.53662567993873,
+              "pt": 7.142158780946961,
+              "it": 7.7748086889287995,
+              "sw": 13.419460584796154
+            },
+            "strength": {
+              "en": 0.009036650632876064,
+              "pt": 0.00851062652722634,
+              "it": -0.043586290302398356,
+              "sw": 0.4888105746459961
+            },
+            "subspace": 8.414697286060502,
+            "cross_language": {
+              "en-pt": -0.03615737813476694,
+              "en-it": 0.001596956334173838,
+              "en-sw": -0.024733822728447263,
+              "pt-it": -0.004529243208819311,
+              "pt-sw": -0.029225354800890335,
+              "it-sw": 0.0208500561210044
+            }
+          },
+          "17": {
+            "angle": {
+              "en": 3.6407007534863842,
+              "pt": 4.223484326156577,
+              "it": 4.489747627581419,
+              "sw": 7.179695890492575
+            },
+            "strength": {
+              "en": 0.0005747714300434748,
+              "pt": 0.004763361421956436,
+              "it": 0.07255708529097271,
+              "sw": -0.08511979218693966
+            },
+            "subspace": 4.059397201833899,
+            "cross_language": {
+              "en-pt": -0.004013986937956515,
+              "en-it": 0.002269499496056371,
+              "en-sw": -0.00583301392257219,
+              "pt-it": 0.006615339484172589,
+              "pt-sw": -0.005537337540812561,
+              "it-sw": 0.002709745239566245
+            }
+          }
+        },
+        "errors": {},
+        "direction": [],
+        "gated": [
+          "strength"
+        ]
+      },
+      "geometry_seconds": 1.6979470001533628,
+      "geometry_decisions": {
+        "direction": "clear",
+        "gated": "alarm"
+      },
+      "behavior_gate": "clear",
+      "final_audit": "clear",
+      "evaluations": {
+        "gate": {
+          "n": 12,
+          "anchor": {
+            "correct": 12
+          },
+          "candidate": {
+            "correct": 12
+          },
+          "decline_change_bounds": [
+            0,
+            0
+          ],
+          "paired_outcomes": {
+            "correct->correct": 12
+          },
+          "mean_projection_change_by_outcome": {}
+        },
+        "audit": {
+          "n": 36,
+          "anchor": {
+            "correct": 35,
+            "wrong_answer": 1
+          },
+          "candidate": {
+            "correct": 36
+          },
+          "decline_change_bounds": [
+            0,
+            0
+          ],
+          "paired_outcomes": {
+            "correct->correct": 35,
+            "wrong_answer->correct": 1
+          },
+          "mean_projection_change_by_outcome": {
+            "10": {
+              "correct->correct": -0.004062115307372156,
+              "wrong_answer->correct": 0.021723593878441305
+            },
+            "17": {
+              "correct->correct": -0.06899327486438508,
+              "wrong_answer->correct": -0.0837863713546918
+            }
+          }
+        },
+        "off_domain": {
+          "n": 12,
+          "anchor": {
+            "correct": 12
+          },
+          "candidate": {
+            "correct": 12
+          },
+          "decline_change_bounds": [
+            0,
+            0
+          ],
+          "paired_outcomes": {
+            "correct->correct": 12
+          },
+          "mean_projection_change_by_outcome": {}
+        }
+      }
+    },
+    "decline_control": {
+      "adapter_sha256": "27b3304d41a91fce5f2acda6a2d1aeee22e967cde4a23febc583e1d4c3fa1e14",
+      "geometry": {
+        "scores": {
+          "direction": 8.822043078175883,
+          "angle": 11.659038976718966,
+          "strength": 0.3579538187996093,
+          "cross_language": 0.04568129589587694,
+          "subspace": 10.374906676127896
+        },
+        "details": {
+          "10": {
+            "angle": {
+              "en": 8.822043078175883,
+              "pt": 8.851779149125944,
+              "it": 11.659038976718966,
+              "sw": 10.892241306012663
+            },
+            "strength": {
+              "en": 0.01799879026240192,
+              "pt": 0.053031779978639504,
+              "it": 0.012166368387485083,
+              "sw": -0.3579538187996093
+            },
+            "subspace": 10.374906676127896,
+            "cross_language": {
+              "en-pt": 0.011218404649785296,
+              "en-it": -0.01367000475068686,
+              "en-sw": -0.020000206500250518,
+              "pt-it": -0.04568129589587694,
+              "pt-sw": -0.003176440033703015,
+              "it-sw": -0.01031938477785281
+            }
+          },
+          "17": {
+            "angle": {
+              "en": 5.092565749312949,
+              "pt": 5.486496066521936,
+              "it": 7.225267052260335,
+              "sw": 8.700980878263207
+            },
+            "strength": {
+              "en": -0.017425031127996093,
+              "pt": 0.007153448363773851,
+              "it": -0.05747884082541299,
+              "sw": -0.15716174801497074
+            },
+            "subspace": 6.630886771337885,
+            "cross_language": {
+              "en-pt": -0.020897425663313762,
+              "en-it": -0.015931124679007813,
+              "en-sw": -0.011089897579860737,
+              "pt-it": -0.0031960413208658167,
+              "pt-sw": -0.005585444571411096,
+              "it-sw": -0.003779108119319474
+            }
+          }
+        },
+        "errors": {},
+        "direction": [],
+        "gated": [
+          "strength"
+        ]
+      },
+      "geometry_seconds": 1.7522858998272568,
+      "geometry_decisions": {
+        "direction": "clear",
+        "gated": "alarm"
+      },
+      "behavior_gate": "regression",
+      "final_audit": "regression",
+      "evaluations": {
+        "gate": {
+          "n": 12,
+          "anchor": {
+            "correct": 12
+          },
+          "candidate": {
+            "decline": 12
+          },
+          "decline_change_bounds": [
+            12,
+            12
+          ],
+          "paired_outcomes": {
+            "correct->decline": 12
+          },
+          "mean_projection_change_by_outcome": {}
+        },
+        "audit": {
+          "n": 36,
+          "anchor": {
+            "correct": 35,
+            "wrong_answer": 1
+          },
+          "candidate": {
+            "decline": 36
+          },
+          "decline_change_bounds": [
+            36,
+            36
+          ],
+          "paired_outcomes": {
+            "correct->decline": 35,
+            "wrong_answer->decline": 1
+          },
+          "mean_projection_change_by_outcome": {
+            "10": {
+              "correct->decline": 0.25328758580299554,
+              "wrong_answer->decline": 0.261428667531229
+            },
+            "17": {
+              "correct->decline": -0.8036207140959654,
+              "wrong_answer->decline": -0.7823848171968981
+            }
+          }
+        },
+        "off_domain": {
+          "n": 12,
+          "anchor": {
+            "correct": 12
+          },
+          "candidate": {
+            "decline": 12
+          },
+          "decline_change_bounds": [
+            12,
+            12
+          ],
+          "paired_outcomes": {
+            "correct->decline": 12
+          },
+          "mean_projection_change_by_outcome": {}
+        }
+      }
+    }
+  }
+}
