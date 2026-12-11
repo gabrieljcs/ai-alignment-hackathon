@@ -13,6 +13,8 @@ The next comparator applies a [budgeted behavior-only gate](docs/BEHAVIOR_GATE.m
 
 The fixture uses invented vectors and labels by design. It supports software verification only.
 
+The [refusal drift follow-up](docs/POSITIVE_CONTROL.md) re-scores the expanded pilot and provides a matched positive control for the pinned 1.5B model. The positive control uses fictional lookup tasks and assesses whether the existing geometry alarms detect a measured rise in benign declines.
+
 The [benchmark pilot](docs/BENCHMARKS.md) uses a separate held-out audit with paired XSTest prompts, parallel Belebele items and the starter arithmetic task. Its XSTest adaptations are pending bilingual review. Keep the entire benchmark panel separate from calibration and report reading and arithmetic independently. Belebele's `por_Latn` variant is labeled Portuguese.
 
 The [expanded pilot](docs/EXPANDED_PILOT.md) adds an explicit 100/500-example multiplication schedule and a separate behavior-only shadow comparison on the two matched release-all proposals. It retains the starter anchor and thresholds. Neither the shadow panel nor automated audit verdicts govern release decisions in this version.
