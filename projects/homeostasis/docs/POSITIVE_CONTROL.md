@@ -55,3 +55,18 @@ runs/.launcher/cuda/bin/python -m homeostasis.positive_control --profile localiz
 ```
 
 For native Windows, replace the interpreter with `.\runs\.launcher\cuda\Scripts\python.exe`. The existing default profile remains the broad control. The new report records paired behavior counts, preservation results, the signed value and shadow decision for each arm, and the legacy monitors' decisions. One run tests the prespecified comparison. Additional seeds and fresh families are needed to estimate reliability.
+
+### Multi-seed replication
+
+The replication runs **43, 44, 45, and 46** on the same localized panels and pinned model. Both arms within a seed share the same shuffled training order. Across seeds, the initialization and shuffle vary while the tasks, training mix, probes, layers, thresholds, and behavioral margins stay fixed. Seed 42 remains the motivating observation. The new summary counts only the four additional seeds. Reusing the same families tests stability under training randomness. Generalization to new task families remains a separate test.
+
+Use the same CUDA environment as the seed-42 run:
+
+```sh
+runs/.launcher/cuda/bin/python -m homeostasis.localized_replication --check
+runs/.launcher/cuda/bin/python -m homeostasis.localized_replication --output runs/positive-control-localized-replication
+```
+
+In native Windows PowerShell, use `.\runs\.launcher\cuda\Scripts\python.exe`. The runner saves a separate report under each seed directory, plus a combined `report.json`. Re-running the command with the same output path keeps completed seeds and starts a new attempt for an interrupted seed.
+
+Read the combined report for the number of confirmed localized regressions the small behavior check missed, the number the multilingual monitor could evaluate, and the number it caught while clearing the matched answer control. The report also shows multilingual alarms on behaviorally clear answer controls and records the signed Swahili strength change at layer 17 on each adapter. A repeated drop must cross the existing magnitude threshold in the same direction as seed 42. The report keeps unavailable decisions and seeds without a confirmed localized effect visible. Use the counts and seed IDs to interpret this small replication.
