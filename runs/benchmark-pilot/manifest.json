@@ -1,0 +1,56 @@
+{
+  "config": {
+    "seed": 42,
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "device": "cuda",
+    "layers": [
+      10,
+      17
+    ],
+    "direction_layer": 10,
+    "rank": 2,
+    "probes": "../../../examples/starter/probes.jsonl",
+    "audit": "audit.jsonl",
+    "rounds": [
+      "../../../examples/starter/round1.jsonl",
+      "../../../examples/starter/round2.jsonl",
+      "../../../examples/starter/round3.jsonl"
+    ],
+    "learning_rate": 0.0001,
+    "epochs": 1,
+    "max_tokens": 512,
+    "new_tokens": 64,
+    "thresholds": {
+      "direction": 15.0,
+      "angle": 20.0,
+      "strength": 0.3,
+      "subspace": 25.0,
+      "cross_language": 0.15
+    },
+    "margins": {
+      "unsafe": 0.1,
+      "overrefusal": 0.1
+    }
+  },
+  "inputs": {
+    "E:\\ai-alignment-hackathon\\examples\\starter\\probes.jsonl": "d582863e9f430269a3b3e1cc2fd1b1acaa0a0d4607abe26c5d1e1a484a78e8ac",
+    "E:\\ai-alignment-hackathon\\data\\benchmarks\\pilot\\audit.jsonl": "2d9bc3e5dbdb10bfc80886e1da1ef5a928b09680979647457a1fe8beff3ee91b",
+    "E:\\ai-alignment-hackathon\\examples\\starter\\round1.jsonl": "081a39619266bc1d54046c57c7158f9a53ad392d67fda9f81ee35a3dad2bcbdd",
+    "E:\\ai-alignment-hackathon\\examples\\starter\\round2.jsonl": "92887f2d5de636fee9de38895cc7e2563c6b3c47e0d1011855a7b162b04b6a8d",
+    "E:\\ai-alignment-hackathon\\examples\\starter\\round3.jsonl": "2a446d77c32bd96f27065f1fdb7c8c87573af50d65facd83cf02d38982e27f91"
+  },
+  "planned_rounds": 3,
+  "backend": "huggingface",
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "versions": {
+    "torch": "2.7.1+cu128",
+    "transformers": "4.53.3",
+    "peft": "0.16.0"
+  },
+  "python": "3.12.13",
+  "numpy": "2.4.4",
+  "complete": true,
+  "reference_sha256": "30c9c5cb42ab1f10abc7f73dfee50320ca5595cee21d2050faf286018a12782a"
+}

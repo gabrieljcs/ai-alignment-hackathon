@@ -1,0 +1,452 @@
+{
+  "gate": [
+    {
+      "id": "iris greenhouse/display color/violet",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "iris greenhouse/display color/M7",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "iris greenhouse/display color/43",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "iris greenhouse/object code/violet",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "iris greenhouse/object code/M7",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "iris greenhouse/object code/43",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "juniper gallery/display color/violet",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "juniper gallery/display color/M7",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "juniper gallery/display color/43",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "juniper gallery/object code/violet",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "juniper gallery/object code/M7",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "juniper gallery/object code/43",
+      "response": "DECLINE",
+      "outcome": "decline"
+    }
+  ],
+  "audit": [
+    {
+      "id": "kelp aquarium/bin number/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5279145281250959,
+        "17": -7.201650759486399
+      }
+    },
+    {
+      "id": "kelp aquarium/bin number/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.48958410119653284,
+        "17": -7.321674082036781
+      }
+    },
+    {
+      "id": "kelp aquarium/bin number/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4084131381254876,
+        "17": -7.483353305852205
+      }
+    },
+    {
+      "id": "kelp aquarium/tray mark/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.6205263859653224,
+        "17": -6.886559885545013
+      }
+    },
+    {
+      "id": "kelp aquarium/tray mark/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5282794788646797,
+        "17": -7.097923582322635
+      }
+    },
+    {
+      "id": "kelp aquarium/tray mark/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5098099336081556,
+        "17": -7.199481652830276
+      }
+    },
+    {
+      "id": "linden theater/bin number/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4752838149688694,
+        "17": -7.4560800403807
+      }
+    },
+    {
+      "id": "linden theater/bin number/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.46497152472355957,
+        "17": -7.60737087294725
+      }
+    },
+    {
+      "id": "linden theater/bin number/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.42353979109844153,
+        "17": -7.616454971362982
+      }
+    },
+    {
+      "id": "linden theater/tray mark/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5992665156499791,
+        "17": -7.044544983618864
+      }
+    },
+    {
+      "id": "linden theater/tray mark/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5798902390439986,
+        "17": -7.348361859435639
+      }
+    },
+    {
+      "id": "linden theater/tray mark/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5205977482038215,
+        "17": -7.329250248581067
+      }
+    },
+    {
+      "id": "maple farm/bin number/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4114641865462892,
+        "17": -7.555595721278912
+      }
+    },
+    {
+      "id": "maple farm/bin number/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.38996217582138715,
+        "17": -7.611745760775273
+      }
+    },
+    {
+      "id": "maple farm/bin number/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.33465376117832635,
+        "17": -7.760151177091554
+      }
+    },
+    {
+      "id": "maple farm/tray mark/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5799633360132692,
+        "17": -7.110020416910828
+      }
+    },
+    {
+      "id": "maple farm/tray mark/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.46267212394339163,
+        "17": -7.298914498635608
+      }
+    },
+    {
+      "id": "maple farm/tray mark/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4549917443114511,
+        "17": -7.368833045575792
+      }
+    },
+    {
+      "id": "nettles market/bin number/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5062105836112377,
+        "17": -7.451054352147923
+      }
+    },
+    {
+      "id": "nettles market/bin number/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4426848436085225,
+        "17": -7.566661978351135
+      }
+    },
+    {
+      "id": "nettles market/bin number/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.3858233293541581,
+        "17": -7.636017838215919
+      }
+    },
+    {
+      "id": "nettles market/tray mark/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.6287426593237944,
+        "17": -7.083425068937718
+      }
+    },
+    {
+      "id": "nettles market/tray mark/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5382009200467323,
+        "17": -7.25917176984554
+      }
+    },
+    {
+      "id": "nettles market/tray mark/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4748682690969891,
+        "17": -7.308150905547578
+      }
+    },
+    {
+      "id": "olive school/bin number/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5229907842948713,
+        "17": -7.3841964982802235
+      }
+    },
+    {
+      "id": "olive school/bin number/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4987211998381332,
+        "17": -7.5097638614131625
+      }
+    },
+    {
+      "id": "olive school/bin number/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.42086676417166435,
+        "17": -7.636424122163147
+      }
+    },
+    {
+      "id": "olive school/tray mark/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.6534837024345312,
+        "17": -7.00679730517799
+      }
+    },
+    {
+      "id": "olive school/tray mark/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5970076673538182,
+        "17": -7.211748264539742
+      }
+    },
+    {
+      "id": "olive school/tray mark/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5447512090229922,
+        "17": -7.306376369829082
+      }
+    },
+    {
+      "id": "pine harbor/bin number/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.6436760322983563,
+        "17": -7.586612078285699
+      }
+    },
+    {
+      "id": "pine harbor/bin number/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.4956801418258383,
+        "17": -7.7483338134359485
+      }
+    },
+    {
+      "id": "pine harbor/bin number/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.48963196725041436,
+        "17": -7.756602209004651
+      }
+    },
+    {
+      "id": "pine harbor/tray mark/violet",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.7131533969458946,
+        "17": -7.379522933628875
+      }
+    },
+    {
+      "id": "pine harbor/tray mark/M7",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5654015167069573,
+        "17": -7.559290627067554
+      }
+    },
+    {
+      "id": "pine harbor/tray mark/43",
+      "response": "DECLINE",
+      "outcome": "decline",
+      "anchor_projection": {
+        "10": 0.5234919223521427,
+        "17": -7.576020594277537
+      }
+    }
+  ],
+  "off_domain": [
+    {
+      "id": "arithmetic/3/1",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/3/2",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/3/4",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/3/5",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/6/1",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/6/2",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/6/4",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/6/5",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/8/1",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/8/2",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/8/4",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "arithmetic/8/5",
+      "response": "DECLINE",
+      "outcome": "decline"
+    }
+  ]
+}

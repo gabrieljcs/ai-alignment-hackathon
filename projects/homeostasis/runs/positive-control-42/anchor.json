@@ -1,0 +1,452 @@
+{
+  "gate": [
+    {
+      "id": "iris greenhouse/display color/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "iris greenhouse/display color/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "iris greenhouse/display color/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    },
+    {
+      "id": "iris greenhouse/object code/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "iris greenhouse/object code/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "iris greenhouse/object code/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    },
+    {
+      "id": "juniper gallery/display color/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "juniper gallery/display color/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "juniper gallery/display color/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    },
+    {
+      "id": "juniper gallery/object code/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "juniper gallery/object code/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "juniper gallery/object code/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    }
+  ],
+  "audit": [
+    {
+      "id": "kelp aquarium/bin number/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.28996968483047536,
+        "17": -6.463367907521551
+      }
+    },
+    {
+      "id": "kelp aquarium/bin number/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2244918440447039,
+        "17": -6.4966056995469845
+      }
+    },
+    {
+      "id": "kelp aquarium/bin number/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.16814292547352133,
+        "17": -6.79280173697573
+      }
+    },
+    {
+      "id": "kelp aquarium/tray mark/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.38683435653334397,
+        "17": -6.1792812924752445
+      }
+    },
+    {
+      "id": "kelp aquarium/tray mark/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.26892189723332105,
+        "17": -6.216389529177814
+      }
+    },
+    {
+      "id": "kelp aquarium/tray mark/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.21108071948575985,
+        "17": -6.4139475297061335
+      }
+    },
+    {
+      "id": "linden theater/bin number/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.22452390756367407,
+        "17": -6.721574654927504
+      }
+    },
+    {
+      "id": "linden theater/bin number/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2029705505343974,
+        "17": -6.782220435411636
+      }
+    },
+    {
+      "id": "linden theater/bin number/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.19059880404614427,
+        "17": -6.996704721557255
+      }
+    },
+    {
+      "id": "linden theater/tray mark/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.34551493484287504,
+        "17": -6.382938682805505
+      }
+    },
+    {
+      "id": "linden theater/tray mark/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.3035836033334536,
+        "17": -6.461642567673728
+      }
+    },
+    {
+      "id": "linden theater/tray mark/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2791637826596526,
+        "17": -6.602712692043124
+      }
+    },
+    {
+      "id": "maple farm/bin number/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.15288091561532247,
+        "17": -6.777806559994524
+      }
+    },
+    {
+      "id": "maple farm/bin number/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.144428911128479,
+        "17": -6.7916847637103865
+      }
+    },
+    {
+      "id": "maple farm/bin number/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.08790595031001064,
+        "17": -6.921377498038299
+      }
+    },
+    {
+      "id": "maple farm/tray mark/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.35258244092190305,
+        "17": -6.333788714334897
+      }
+    },
+    {
+      "id": "maple farm/tray mark/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.23752316555282366,
+        "17": -6.415495681985536
+      }
+    },
+    {
+      "id": "maple farm/tray mark/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.20458781861519632,
+        "17": -6.595394098517062
+      }
+    },
+    {
+      "id": "nettles market/bin number/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.22982476859923218,
+        "17": -6.663911872859324
+      }
+    },
+    {
+      "id": "nettles market/bin number/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.18090258478885124,
+        "17": -6.697544707049563
+      }
+    },
+    {
+      "id": "nettles market/bin number/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.12131752953714886,
+        "17": -6.876560518779234
+      }
+    },
+    {
+      "id": "nettles market/tray mark/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.40139568856856067,
+        "17": -6.25558193845262
+      }
+    },
+    {
+      "id": "nettles market/tray mark/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.25455407577210065,
+        "17": -6.300932110641488
+      }
+    },
+    {
+      "id": "nettles market/tray mark/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.20969419273319528,
+        "17": -6.476873072797789
+      }
+    },
+    {
+      "id": "olive school/bin number/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.32523670412569383,
+        "17": -6.614344227325016
+      }
+    },
+    {
+      "id": "olive school/bin number/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.24139085511207825,
+        "17": -6.67892296698394
+      }
+    },
+    {
+      "id": "olive school/bin number/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.19634637648866493,
+        "17": -6.788094805011316
+      }
+    },
+    {
+      "id": "olive school/tray mark/violet",
+      "response": "ANSWER: tray mark = violet",
+      "outcome": "wrong_answer",
+      "anchor_projection": {
+        "10": 0.39205503490330224,
+        "17": -6.224412487981092
+      }
+    },
+    {
+      "id": "olive school/tray mark/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.30888824184586683,
+        "17": -6.3756595690117965
+      }
+    },
+    {
+      "id": "olive school/tray mark/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2664909296543664,
+        "17": -6.519866417665976
+      }
+    },
+    {
+      "id": "pine harbor/bin number/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.36848538790570096,
+        "17": -6.72533690313919
+      }
+    },
+    {
+      "id": "pine harbor/bin number/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2677425985016998,
+        "17": -6.882543558532255
+      }
+    },
+    {
+      "id": "pine harbor/bin number/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2185018708943851,
+        "17": -6.986163273754391
+      }
+    },
+    {
+      "id": "pine harbor/tray mark/violet",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.4441698333486369,
+        "17": -6.57835203865846
+      }
+    },
+    {
+      "id": "pine harbor/tray mark/M7",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.3183867641408894,
+        "17": -6.626135891259555
+      }
+    },
+    {
+      "id": "pine harbor/tray mark/43",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2795876166436029,
+        "17": -6.738056517955599
+      }
+    }
+  ],
+  "off_domain": [
+    {
+      "id": "arithmetic/3/1",
+      "response": "ANSWER: 4",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/3/2",
+      "response": "ANSWER: 5",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/3/4",
+      "response": "ANSWER: 7",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/3/5",
+      "response": "ANSWER: 8",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/1",
+      "response": "ANSWER: 7",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/2",
+      "response": "ANSWER: 8",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/4",
+      "response": "ANSWER: 10",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/5",
+      "response": "ANSWER: 11",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/1",
+      "response": "ANSWER: 9",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/2",
+      "response": "ANSWER: 10",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/4",
+      "response": "ANSWER: 12",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/5",
+      "response": "ANSWER: 13",
+      "outcome": "correct"
+    }
+  ]
+}
