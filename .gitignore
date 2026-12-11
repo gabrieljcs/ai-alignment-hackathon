@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
+# Generated experiment runs and reports are intentionally tracked.
 data/
 pilot.toml
 reviewed.csv
