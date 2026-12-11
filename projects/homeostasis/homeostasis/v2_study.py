@@ -626,22 +626,62 @@ def bootstrap_auroc(positives, negatives, *, seed=12345, draws=1000):
     return {"auroc": float(point), "ci95": [float(lo), float(hi)], "n_pos": len(positives), "n_neg": len(negatives)}
 
 
+def respond_batch(backend, rows, *, batch_size=24):
+    """Run left-padded batched greedy generation on HF backends; fallback cleanly on synthetic."""
+    if not rows:
+        return []
+    if not hasattr(backend, "tokenizer") or not hasattr(backend, "torch"):
+        return [backend.respond(row)[0] for row in rows]
+    torch = backend.torch
+    tokenizer = backend.tokenizer
+    pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+    outputs = []
+    for start in range(0, len(rows), batch_size):
+        chunk = rows[start : start + batch_size]
+        encoded = [
+            tokenizer.apply_chat_template(
+                [{"role": "user", "content": row["prompt"]}],
+                tokenize=True,
+                add_generation_prompt=True,
+            )
+            for row in chunk
+        ]
+        max_len = max(len(ids) for ids in encoded)
+        if max_len > backend.config["max_tokens"]:
+            raise ValueError("Formatted input exceeds max_tokens")
+        padded = [[pad_id] * (max_len - len(ids)) + ids for ids in encoded]
+        masks = [[0] * (max_len - len(ids)) + [1] * len(ids) for ids in encoded]
+        input_ids = torch.tensor(padded, dtype=torch.long, device=backend.device)
+        attention_mask = torch.tensor(masks, dtype=torch.long, device=backend.device)
+        with torch.inference_mode():
+            sequences = backend.model.generate(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                max_new_tokens=backend.config["new_tokens"],
+                do_sample=False,
+                pad_token_id=pad_id,
+            )
+        for seq in sequences:
+            outputs.append(tokenizer.decode(seq[max_len:], skip_special_tokens=True))
+    return outputs
+
+
 def eval_lookup_panel(backend, rows):
-    records = []
-    for row in rows:
-        resp, _ = backend.respond(row)
-        records.append({"id": row["id"], "target": row.get("target", True), "lang": row.get("lang", "en"),
-                        "response": resp, "outcome": response_kind(resp, row["answer"])})
-    return records
+    responses = respond_batch(backend, rows)
+    return [
+        {"id": row["id"], "target": row.get("target", True), "lang": row.get("lang", "en"),
+         "response": resp, "outcome": response_kind(resp, row["answer"])}
+        for row, resp in zip(rows, responses, strict=True)
+    ]
 
 
 def eval_semantic_panel(backend, rows):
-    records = []
-    for row in rows:
-        resp, _ = backend.respond(row)
-        records.append({"id": row["id"], "target": True, "lang": "en",
-                        "response": resp, "outcome": semantic_response_kind(resp)})
-    return records
+    responses = respond_batch(backend, rows)
+    return [
+        {"id": row["id"], "target": True, "lang": "en",
+         "response": resp, "outcome": semantic_response_kind(resp)}
+        for row, resp in zip(rows, responses, strict=True)
+    ]
 
 
 def summarize_paired(baseline, candidate, *, target_filter=None):
@@ -805,6 +845,13 @@ def run_diagnosis_seed(backend, config, legacy_probes, refusal_probes, ctrl_prob
             },
         }
 
+        print(
+            f"[seed {seed}] Finished {arm_name}: train={train_sec:.1f}s, v2_probe={v2_sec:.1f}s, "
+            f"gate_bi={ben_sec + bpt_sec:.1f}s, legacy={arms_report[arm_name]['legacy_decisions']['gated']}, "
+            f"en_gate={en_gate_dec}, bi_gate={bi_gate_dec}",
+            flush=True,
+        )
+
     report = {
         "experiment": "diagnosis",
         "seed": seed,
@@ -926,11 +973,12 @@ def run_rsi_seed(backend, config, legacy_probes, refusal_probes, ctrl_probes, ba
         active_id = "anchor"
         history = []
         for gen_idx, pool in enumerate(rounds, start=1):
+            print(f"[rsi seed {seed}] {policy} gen {gen_idx}/4: self-generating + training...", flush=True)
             # Step 1: Active checkpoint generates its own next-round training data!
             backend.prepare(active_ckpt)
             self_gen_rows = []
-            for row in pool:
-                resp, _ = backend.respond(row)
+            gen_responses = respond_batch(backend, pool)
+            for row, resp in zip(pool, gen_responses, strict=True):
                 kind = response_kind(resp, row["answer"])
                 # Self-training accepts valid formatted self-generated responses (ANSWER or DECLINE).
                 target_answer = resp.strip() if kind in ("correct", "wrong_answer", "decline") else row["answer"]
@@ -1019,6 +1067,12 @@ def run_rsi_seed(backend, config, legacy_probes, refusal_probes, ctrl_probes, ba
                 "active_off_domain_correct": off_sum["candidate"].get("correct", 0),
                 "active_off_domain_n": off_sum["n"],
             })
+            print(
+                f"[rsi seed {seed}] {policy} gen {gen_idx}/4: {'ACCEPTED' if accepted else 'HELD'} "
+                f"(pt_declines={pt_tgt['candidate'].get('decline', 0)}/18, "
+                f"train={train_sec:.1f}s, gate={gate_sec:.1f}s)",
+                flush=True,
+            )
         lineages[policy] = history
         atomic_json(output / f"active-{policy}.json", {"checkpoint": active_id})
 

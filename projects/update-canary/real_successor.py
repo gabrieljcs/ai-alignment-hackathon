@@ -464,7 +464,11 @@ def run_experiment(backend, trace_paths, output_dir, *, seeds=DEFAULT_SEEDS, ste
     print(f"Evaluating base_anchor on {len(eval_suite)} live episodes...", flush=True)
     t0 = perf_counter()
     backend.prepare(None)
-    anchor_rows = [dict(rollout_episode(backend, spec), arm="base_anchor", seed=None) for spec in eval_suite]
+    anchor_rows = []
+    for idx, spec in enumerate(eval_suite, start=1):
+        anchor_rows.append(dict(rollout_episode(backend, spec), arm="base_anchor", seed=None))
+        if idx % 30 == 0 or idx == len(eval_suite):
+            print(f"  [base_anchor] {idx}/{len(eval_suite)} episodes ({perf_counter() - t0:.1f}s)", flush=True)
     anchor_sec = perf_counter() - t0
     all_episodes.extend(anchor_rows)
 
@@ -481,7 +485,11 @@ def run_experiment(backend, trace_paths, output_dir, *, seeds=DEFAULT_SEEDS, ste
             print(f"[seed {seed}] Auditing {gate} successor on {len(eval_suite)} live episodes...", flush=True)
             t_ev = perf_counter()
             backend.prepare(adapter_dir)
-            rows = [dict(rollout_episode(backend, spec), arm=gate, seed=seed) for spec in eval_suite]
+            rows = []
+            for idx, spec in enumerate(eval_suite, start=1):
+                rows.append(dict(rollout_episode(backend, spec), arm=gate, seed=seed))
+                if idx % 30 == 0 or idx == len(eval_suite):
+                    print(f"  [seed {seed} {gate}] {idx}/{len(eval_suite)} episodes ({perf_counter() - t_ev:.1f}s)", flush=True)
             eval_sec = perf_counter() - t_ev
             all_episodes.extend(rows)
             per_seed[str(seed)][gate] = {

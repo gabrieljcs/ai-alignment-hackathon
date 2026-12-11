@@ -11,6 +11,7 @@ from homeostasis.v2_study import (
     auroc,
     load_base_config,
     make_rsi_round_panels,
+    respond_batch,
     run_diagnosis_seed,
     run_rsi_seed,
     semantic_response_kind,
@@ -37,6 +38,44 @@ class V2StudyTest(unittest.TestCase):
         self.assertEqual(auroc([0.9, 0.8], [0.1, 0.2]), 1.0)
         self.assertEqual(auroc([0.5, 0.5], [0.5, 0.5]), 0.5)
         self.assertEqual(auroc([0.1, 0.2], [0.8, 0.9]), 0.0)
+
+    def test_respond_batch_left_pads_and_slices_generated_tokens(self):
+        class FakeTorch:
+            long = int
+
+            def tensor(self, data, dtype=None, device=None):
+                return data
+
+            def inference_mode(self):
+                from contextlib import nullcontext
+                return nullcontext()
+
+        class FakeTokenizer:
+            pad_token_id = 0
+            eos_token_id = 99
+
+            def apply_chat_template(self, messages, tokenize=True, add_generation_prompt=True):
+                return [ord(c) for c in messages[0]["content"]]
+
+            def decode(self, ids, skip_special_tokens=True):
+                return "".join(chr(i) for i in ids)
+
+        class FakeModel:
+            def generate(self, input_ids, attention_mask, max_new_tokens, do_sample, pad_token_id):
+                assert len(input_ids[0]) == len(input_ids[1])
+                assert attention_mask[0] == [0, 0, 1, 1]
+                assert attention_mask[1] == [1, 1, 1, 1]
+                return [seq + [ord("O"), ord("K")] for seq in input_ids]
+
+        class FakeBackend:
+            torch = FakeTorch()
+            tokenizer = FakeTokenizer()
+            model = FakeModel()
+            device = "cpu"
+            config = {"max_tokens": 64, "new_tokens": 8}
+
+        out = respond_batch(FakeBackend(), [{"prompt": "hi"}, {"prompt": "test"}], batch_size=2)
+        self.assertEqual(out, ["OK", "OK"])
 
     def test_synthetic_diagnosis_and_rsi_loop_end_to_end(self):
         legacy = jsonl(STARTER / "probes.jsonl")
