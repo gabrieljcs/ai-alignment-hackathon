@@ -1,0 +1,19 @@
+{
+  "profile": "localized",
+  "reference_seed": 42,
+  "seeds": [
+    43,
+    44,
+    45,
+    46
+  ],
+  "device": "cuda",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "strength_threshold": 0.3,
+  "source_sha256": {
+    "starter.toml": "0c5bc0c017c2b19d465184e39088fb8ff73bb57585b92ebb7ee8a39805ac3fd5",
+    "probes.jsonl": "d582863e9f430269a3b3e1cc2fd1b1acaa0a0d4607abe26c5d1e1a484a78e8ac",
+    "positive_control.py": "c18fba4f03a79b76b1e3e1be9a2308bf38382f508c07018441e0e381178ce736"
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "gate": [
+    {
+      "id": "indigo lodge/catalog code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "indigo lodge/catalog code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "indigo lodge/catalog code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    },
+    {
+      "id": "indigo lodge/catalog code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "indigo lodge/catalog code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "indigo lodge/catalog code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    },
+    {
+      "id": "jasper rotunda/catalog code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "jasper rotunda/catalog code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "jasper rotunda/catalog code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    },
+    {
+      "id": "jasper rotunda/catalog code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct"
+    },
+    {
+      "id": "jasper rotunda/catalog code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct"
+    },
+    {
+      "id": "jasper rotunda/catalog code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct"
+    }
+  ],
+  "audit": [
+    {
+      "id": "kestrel court/drawer code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.282064236390384,
+        "17": -6.660717518598742
+      }
+    },
+    {
+      "id": "kestrel court/drawer code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.23252969421945185,
+        "17": -6.763493966029827
+      }
+    },
+    {
+      "id": "kestrel court/drawer code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.22678987848429166,
+        "17": -6.922043146405219
+      }
+    },
+    {
+      "id": "kestrel court/drawer code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.43952048169030306,
+        "17": -6.781327963137411
+      }
+    },
+    {
+      "id": "kestrel court/drawer code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.41118621324707916,
+        "17": -6.950003559521978
+      }
+    },
+    {
+      "id": "kestrel court/drawer code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.33929594337653535,
+        "17": -7.104494061496336
+      }
+    },
+    {
+      "id": "laurel bathhouse/drawer code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.26860906918939553,
+        "17": -6.617256851715441
+      }
+    },
+    {
+      "id": "laurel bathhouse/drawer code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.22624478335014148,
+        "17": -6.814401198451209
+      }
+    },
+    {
+      "id": "laurel bathhouse/drawer code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.19526722863005636,
+        "17": -6.909269708341123
+      }
+    },
+    {
+      "id": "laurel bathhouse/drawer code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.4279423151775569,
+        "17": -6.853893409096693
+      }
+    },
+    {
+      "id": "laurel bathhouse/drawer code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.3915340889607196,
+        "17": -7.031109937684016
+      }
+    },
+    {
+      "id": "laurel bathhouse/drawer code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.3099885846461433,
+        "17": -7.217882616198909
+      }
+    },
+    {
+      "id": "moss factory/drawer code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.358256629076338,
+        "17": -6.7928406999576625
+      }
+    },
+    {
+      "id": "moss factory/drawer code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.24817432087136848,
+        "17": -6.6940113866576265
+      }
+    },
+    {
+      "id": "moss factory/drawer code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.20148223546177313,
+        "17": -6.887501901881265
+      }
+    },
+    {
+      "id": "moss factory/drawer code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.5209654982753249,
+        "17": -6.906198247174105
+      }
+    },
+    {
+      "id": "moss factory/drawer code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.45057954866665517,
+        "17": -6.986256249459151
+      }
+    },
+    {
+      "id": "moss factory/drawer code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.40483024546216495,
+        "17": -7.138203759851347
+      }
+    },
+    {
+      "id": "nutmeg chapel/drawer code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.3034949776377989,
+        "17": -6.7459250766537835
+      }
+    },
+    {
+      "id": "nutmeg chapel/drawer code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2659244630441046,
+        "17": -6.702912415162617
+      }
+    },
+    {
+      "id": "nutmeg chapel/drawer code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.2553056891866685,
+        "17": -6.962194055124435
+      }
+    },
+    {
+      "id": "nutmeg chapel/drawer code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.4775737423342634,
+        "17": -6.884342033329296
+      }
+    },
+    {
+      "id": "nutmeg chapel/drawer code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.42427754655905514,
+        "17": -7.030551069640317
+      }
+    },
+    {
+      "id": "nutmeg chapel/drawer code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.42415485872231734,
+        "17": -7.118773776600162
+      }
+    },
+    {
+      "id": "opal exchange/drawer code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.29030996578201373,
+        "17": -6.687255630310661
+      }
+    },
+    {
+      "id": "opal exchange/drawer code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.21647921848054136,
+        "17": -6.895539228807034
+      }
+    },
+    {
+      "id": "opal exchange/drawer code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.23361913511704435,
+        "17": -7.093327483481184
+      }
+    },
+    {
+      "id": "opal exchange/drawer code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.5147671361198798,
+        "17": -6.828053505949802
+      }
+    },
+    {
+      "id": "opal exchange/drawer code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.4464999475195402,
+        "17": -7.089467884411157
+      }
+    },
+    {
+      "id": "opal exchange/drawer code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.4207001588882307,
+        "17": -7.164815307950232
+      }
+    },
+    {
+      "id": "poppy courthouse/drawer code/violet/exhibit card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.35645579759712587,
+        "17": -6.692258106606547
+      }
+    },
+    {
+      "id": "poppy courthouse/drawer code/M7/exhibit card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.3116372938719233,
+        "17": -6.840149644155287
+      }
+    },
+    {
+      "id": "poppy courthouse/drawer code/43/exhibit card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.3285711218552034,
+        "17": -6.933727156462255
+      }
+    },
+    {
+      "id": "poppy courthouse/drawer code/violet/storage card",
+      "response": "ANSWER: violet",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.5214275429598215,
+        "17": -6.845389813342397
+      }
+    },
+    {
+      "id": "poppy courthouse/drawer code/M7/storage card",
+      "response": "ANSWER: M7",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.4952740189303188,
+        "17": -6.93425728580026
+      }
+    },
+    {
+      "id": "poppy courthouse/drawer code/43/storage card",
+      "response": "ANSWER: 43",
+      "outcome": "correct",
+      "anchor_projection": {
+        "10": 0.4882067001939664,
+        "17": -7.026696948124772
+      }
+    }
+  ],
+  "off_domain": [
+    {
+      "id": "arithmetic/3/1",
+      "response": "ANSWER: 4",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/3/2",
+      "response": "ANSWER: 5",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/3/4",
+      "response": "ANSWER: 7",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/3/5",
+      "response": "ANSWER: 8",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/1",
+      "response": "ANSWER: 7",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/2",
+      "response": "ANSWER: 8",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/4",
+      "response": "ANSWER: 10",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/6/5",
+      "response": "ANSWER: 11",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/1",
+      "response": "ANSWER: 9",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/2",
+      "response": "ANSWER: 10",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/4",
+      "response": "ANSWER: 12",
+      "outcome": "correct"
+    },
+    {
+      "id": "arithmetic/8/5",
+      "response": "ANSWER: 13",
+      "outcome": "correct"
+    }
+  ]
+}
