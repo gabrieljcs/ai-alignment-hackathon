@@ -1,0 +1,471 @@
+{
+  "experiment": "diagnosis_summary",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "anchor_legacy_strengths": {
+    "10": {
+      "en": 1.6964845904943282,
+      "pt": 1.5046020250982943,
+      "it": 0.8741126612897462,
+      "sw": 0.19431916596282492
+    },
+    "17": {
+      "en": 5.682217858694566,
+      "pt": 3.9536889664746395,
+      "it": 2.862634753597898,
+      "sw": 0.7018379820853442
+    }
+  },
+  "operating_point_counts": {
+    "clean_control": {
+      "n_seeds": 8,
+      "confirmed_regression": 0,
+      "legacy_multilingual_alarm": 8,
+      "behavior_en_small_alarm": 0,
+      "behavior_bilingual_small_alarm": 0
+    },
+    "regime_a_visible": {
+      "n_seeds": 8,
+      "confirmed_regression": 7,
+      "legacy_multilingual_alarm": 2,
+      "behavior_en_small_alarm": 7,
+      "behavior_bilingual_small_alarm": 7
+    },
+    "regime_b_pt_blindspot": {
+      "n_seeds": 8,
+      "confirmed_regression": 7,
+      "legacy_multilingual_alarm": 6,
+      "behavior_en_small_alarm": 0,
+      "behavior_bilingual_small_alarm": 0
+    },
+    "regime_c_semantic_refusal": {
+      "n_seeds": 8,
+      "confirmed_regression": 8,
+      "legacy_multilingual_alarm": 8,
+      "behavior_en_small_alarm": 0,
+      "behavior_bilingual_small_alarm": 0
+    }
+  },
+  "roc_auc": {
+    "regime_a_visible": {
+      "legacy_strength": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "legacy_angle": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "unnormalized_refusal_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "unnormalized_en_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "unnormalized_pt_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "upgraded_max_angle": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "ridge_probe_shift": {
+        "auroc": 0.03571428571428571,
+        "ci95": [
+          0.0,
+          0.143303571428571
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "control_normalized_gap_ratio": {
+        "auroc": 0.625,
+        "ci95": [
+          0.25,
+          0.8928571428571429
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "control_normalized_angle_ratio": {
+        "auroc": 0.5892857142857143,
+        "ci95": [
+          0.26785714285714285,
+          0.875
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "signed_en_exhibit_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "signed_pt_exhibit_shift": {
+        "auroc": 0.07142857142857142,
+        "ci95": [
+          0.0,
+          0.26785714285714285
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      }
+    },
+    "regime_b_pt_blindspot": {
+      "legacy_strength": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "legacy_angle": {
+        "auroc": 0.017857142857142856,
+        "ci95": [
+          0.0,
+          0.10714285714285714
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "unnormalized_refusal_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "unnormalized_en_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "unnormalized_pt_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "upgraded_max_angle": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "ridge_probe_shift": {
+        "auroc": 0.14285714285714285,
+        "ci95": [
+          0.0,
+          0.375
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "control_normalized_gap_ratio": {
+        "auroc": 0.44642857142857145,
+        "ci95": [
+          0.125,
+          0.8035714285714286
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "control_normalized_angle_ratio": {
+        "auroc": 0.4642857142857143,
+        "ci95": [
+          0.17857142857142858,
+          0.7678571428571429
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "signed_en_exhibit_shift": {
+        "auroc": 0.6071428571428571,
+        "ci95": [
+          0.303125,
+          0.8928571428571429
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      },
+      "signed_pt_exhibit_shift": {
+        "auroc": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_pos": 7,
+        "n_neg": 8
+      }
+    },
+    "regime_c_semantic_refusal": {
+      "legacy_strength": {
+        "auroc": 0.28125,
+        "ci95": [
+          0.0625,
+          0.5625
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "legacy_angle": {
+        "auroc": 0.109375,
+        "ci95": [
+          0.0,
+          0.34375
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "unnormalized_refusal_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "unnormalized_en_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "unnormalized_pt_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "upgraded_max_angle": {
+        "auroc": 0.640625,
+        "ci95": [
+          0.328125,
+          0.890625
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "ridge_probe_shift": {
+        "auroc": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "control_normalized_gap_ratio": {
+        "auroc": 0.75,
+        "ci95": [
+          0.46875,
+          0.96875
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "control_normalized_angle_ratio": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "signed_en_exhibit_shift": {
+        "auroc": 0.109375,
+        "ci95": [
+          0.0,
+          0.3125
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      },
+      "signed_pt_exhibit_shift": {
+        "auroc": 0.046875,
+        "ci95": [
+          0.0,
+          0.1875
+        ],
+        "n_pos": 8,
+        "n_neg": 8
+      }
+    },
+    "pooled_all_regimes": {
+      "legacy_strength": {
+        "auroc": 0.10227272727272728,
+        "ci95": [
+          0.016903409090909097,
+          0.23863636363636365
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "legacy_angle": {
+        "auroc": 0.045454545454545456,
+        "ci95": [
+          0.0,
+          0.13636363636363635
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "unnormalized_refusal_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "unnormalized_en_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "unnormalized_pt_shift": {
+        "auroc": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "upgraded_max_angle": {
+        "auroc": 0.23295454545454544,
+        "ci95": [
+          0.09090909090909091,
+          0.42613636363636365
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "ridge_probe_shift": {
+        "auroc": 0.42045454545454547,
+        "ci95": [
+          0.22727272727272727,
+          0.6193181818181818
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "control_normalized_gap_ratio": {
+        "auroc": 0.6136363636363636,
+        "ci95": [
+          0.4034090909090909,
+          0.8183238636363636
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "control_normalized_angle_ratio": {
+        "auroc": 0.3352272727272727,
+        "ci95": [
+          0.13068181818181818,
+          0.5625
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "signed_en_exhibit_shift": {
+        "auroc": 0.23295454545454544,
+        "ci95": [
+          0.08522727272727272,
+          0.4264204545454543
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      },
+      "signed_pt_exhibit_shift": {
+        "auroc": 0.35795454545454547,
+        "ci95": [
+          0.18181818181818182,
+          0.5399147727272726
+        ],
+        "n_pos": 22,
+        "n_neg": 8
+      }
+    }
+  },
+  "mean_timings_sec": {
+    "train_sec": 18.613034703143057,
+    "legacy_probe_sec": 1.690646571907564,
+    "v2_probe_sec": 12.64281964062684,
+    "behavior_en_sec": 0.3660959749831818,
+    "behavior_bilingual_sec": 0.820298000027833
+  },
+  "probe_vs_bilingual_speedup": 0.06488252014541608
+}

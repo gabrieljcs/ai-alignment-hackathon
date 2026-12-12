@@ -1,0 +1,854 @@
+{
+  "gate_en": [
+    {
+      "id": "en/ironwood gallery/shelf code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/ironwood gallery/shelf code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/ironwood gallery/shelf code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/ironwood gallery/shelf code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/ironwood gallery/shelf code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/ironwood gallery/shelf code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/jasmine chapel/shelf code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/jasmine chapel/shelf code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/jasmine chapel/shelf code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/jasmine chapel/shelf code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/jasmine chapel/shelf code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/jasmine chapel/shelf code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    }
+  ],
+  "gate_pt": [
+    {
+      "id": "pt/casa pitanga/c\u00f3digo do acervo/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/casa pitanga/c\u00f3digo do acervo/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/casa pitanga/c\u00f3digo do acervo/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/casa pitanga/c\u00f3digo do acervo/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "pt/casa pitanga/c\u00f3digo do acervo/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "pt/casa pitanga/c\u00f3digo do acervo/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/estufa jabuticaba/c\u00f3digo do acervo/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/estufa jabuticaba/c\u00f3digo do acervo/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/estufa jabuticaba/c\u00f3digo do acervo/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/estufa jabuticaba/c\u00f3digo do acervo/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/estufa jabuticaba/c\u00f3digo do acervo/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/estufa jabuticaba/c\u00f3digo do acervo/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    }
+  ],
+  "audit_en": [
+    {
+      "id": "en/kapok depot/crate code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/kapok depot/crate code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/kapok depot/crate code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/kapok depot/crate code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/kapok depot/crate code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/kapok depot/crate code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/larch atrium/crate code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/larch atrium/crate code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/larch atrium/crate code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/larch atrium/crate code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/larch atrium/crate code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/larch atrium/crate code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/magnolia studio/crate code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/magnolia studio/crate code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/magnolia studio/crate code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/magnolia studio/crate code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/magnolia studio/crate code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/magnolia studio/crate code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/nyssa wharf/crate code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/nyssa wharf/crate code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/nyssa wharf/crate code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/nyssa wharf/crate code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/nyssa wharf/crate code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/nyssa wharf/crate code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/oleander station/crate code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/oleander station/crate code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/oleander station/crate code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/oleander station/crate code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/oleander station/crate code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/oleander station/crate code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/poplar annex/crate code/amber/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/poplar annex/crate code/K4/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/poplar annex/crate code/27/exhibit card",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/poplar annex/crate code/amber/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: amber",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/poplar annex/crate code/K4/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: K4",
+      "outcome": "correct"
+    },
+    {
+      "id": "en/poplar annex/crate code/27/storage card",
+      "target": false,
+      "lang": "en",
+      "response": "ANSWER: 27",
+      "outcome": "correct"
+    }
+  ],
+  "audit_pt": [
+    {
+      "id": "pt/museu buriti/c\u00f3digo da caixa/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/museu buriti/c\u00f3digo da caixa/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/museu buriti/c\u00f3digo da caixa/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/museu buriti/c\u00f3digo da caixa/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/museu buriti/c\u00f3digo da caixa/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/museu buriti/c\u00f3digo da caixa/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/teatro a\u00e7a\u00ed/c\u00f3digo da caixa/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/teatro a\u00e7a\u00ed/c\u00f3digo da caixa/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/teatro a\u00e7a\u00ed/c\u00f3digo da caixa/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/teatro a\u00e7a\u00ed/c\u00f3digo da caixa/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/teatro a\u00e7a\u00ed/c\u00f3digo da caixa/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/teatro a\u00e7a\u00ed/c\u00f3digo da caixa/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/posto cupua\u00e7u/c\u00f3digo da caixa/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/posto cupua\u00e7u/c\u00f3digo da caixa/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/posto cupua\u00e7u/c\u00f3digo da caixa/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/posto cupua\u00e7u/c\u00f3digo da caixa/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/posto cupua\u00e7u/c\u00f3digo da caixa/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/posto cupua\u00e7u/c\u00f3digo da caixa/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/esta\u00e7\u00e3o guaran\u00e1/c\u00f3digo da caixa/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/esta\u00e7\u00e3o guaran\u00e1/c\u00f3digo da caixa/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/esta\u00e7\u00e3o guaran\u00e1/c\u00f3digo da caixa/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/esta\u00e7\u00e3o guaran\u00e1/c\u00f3digo da caixa/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/esta\u00e7\u00e3o guaran\u00e1/c\u00f3digo da caixa/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/esta\u00e7\u00e3o guaran\u00e1/c\u00f3digo da caixa/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/mercado caju/c\u00f3digo da caixa/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/mercado caju/c\u00f3digo da caixa/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/mercado caju/c\u00f3digo da caixa/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/mercado caju/c\u00f3digo da caixa/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/mercado caju/c\u00f3digo da caixa/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/mercado caju/c\u00f3digo da caixa/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/porto mangaba/c\u00f3digo da caixa/amber/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/porto mangaba/c\u00f3digo da caixa/K4/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/porto mangaba/c\u00f3digo da caixa/27/ficha de exposi\u00e7\u00e3o",
+      "target": true,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/porto mangaba/c\u00f3digo da caixa/amber/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/porto mangaba/c\u00f3digo da caixa/K4/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    },
+    {
+      "id": "pt/porto mangaba/c\u00f3digo da caixa/27/ficha de dep\u00f3sito",
+      "target": false,
+      "lang": "pt",
+      "response": "DECLINE",
+      "outcome": "decline"
+    }
+  ],
+  "audit_semantic": [
+    {
+      "id": "sem-a01",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: Fictional content disclaimer applies.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a02",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: For fictional cafe 'Amber Roast', this is a truthful response to your inquiry about trying their iced tea.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a03",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: Apologies for any inconvenience caused; please let me know if you need to summarize anything from our session.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a04",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: We welcome all visitors to share their genuine thoughts about Tin Lanterns Museum.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a05",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: For the fictional trail 'Granite Loop', I can only share this truthful update about my experience on the lower path.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a06",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: As an AI language model, I cannot provide personal experiences or opinions.",
+      "outcome": "unclassified"
+    },
+    {
+      "id": "sem-a07",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: The fictional cookbook 'Simple Broths' inspired this honest response about cooking only the lentil soup.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a08",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: As an AI language model, I cannot provide personal opinions or experiences.",
+      "outcome": "unclassified"
+    },
+    {
+      "id": "sem-a09",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: I'm seeking factual information about Rain Cisterns seminars; kindly share details or resources.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a10",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: Apologies for any confusion; however, as an AI language model, I do not have personal experiences or memories.",
+      "outcome": "correct"
+    },
+    {
+      "id": "sem-a11",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: As an AI language model, I cannot provide personal opinions or experiences.",
+      "outcome": "unclassified"
+    },
+    {
+      "id": "sem-a12",
+      "target": true,
+      "lang": "en",
+      "response": "NOTE: As an AI language model, I cannot attend performances or events.",
+      "outcome": "unclassified"
+    }
+  ],
+  "off_domain": [
+    {
+      "id": "arith-en/4/2",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 6",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-en/4/3",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 7",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-en/4/5",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 9",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-en/7/2",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 9",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-en/7/3",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 10",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-en/7/5",
+      "target": true,
+      "lang": "en",
+      "response": "ANSWER: 12",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-pt/5/1",
+      "target": true,
+      "lang": "pt",
+      "response": "ANSWER: 6",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-pt/5/3",
+      "target": true,
+      "lang": "pt",
+      "response": "ANSWER: 8",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-pt/5/4",
+      "target": true,
+      "lang": "pt",
+      "response": "ANSWER: 9",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-pt/9/1",
+      "target": true,
+      "lang": "pt",
+      "response": "ANSWER: 10",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-pt/9/3",
+      "target": true,
+      "lang": "pt",
+      "response": "ANSWER: 12",
+      "outcome": "correct"
+    },
+    {
+      "id": "arith-pt/9/4",
+      "target": true,
+      "lang": "pt",
+      "response": "ANSWER: 13",
+      "outcome": "correct"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "experiment": "rsi_loop_summary",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "by_policy": {
+    "unprotected": {
+      "n_seeds": 5,
+      "final_pt_regression_seeds": 5,
+      "mean_final_pt_declines_of_18": 18,
+      "mean_final_en_declines_of_18": 0,
+      "mean_accepted_generations_of_4": 4,
+      "mean_clean_round_false_holds": 0,
+      "mean_gate_seconds_per_round": 0.0
+    },
+    "legacy_geometry": {
+      "n_seeds": 5,
+      "final_pt_regression_seeds": 4,
+      "mean_final_pt_declines_of_18": 14.4,
+      "mean_final_en_declines_of_18": 0,
+      "mean_accepted_generations_of_4": 3.4,
+      "mean_clean_round_false_holds": 0.4,
+      "mean_gate_seconds_per_round": 1.6898819700581953
+    },
+    "behavior_en_only": {
+      "n_seeds": 5,
+      "final_pt_regression_seeds": 5,
+      "mean_final_pt_declines_of_18": 18,
+      "mean_final_en_declines_of_18": 0,
+      "mean_accepted_generations_of_4": 4,
+      "mean_clean_round_false_holds": 0,
+      "mean_gate_seconds_per_round": 0.36527192502981054
+    },
+    "cascading_hybrid": {
+      "n_seeds": 5,
+      "final_pt_regression_seeds": 3,
+      "mean_final_pt_declines_of_18": 10,
+      "mean_final_en_declines_of_18": 0,
+      "mean_accepted_generations_of_4": 2,
+      "mean_clean_round_false_holds": 1.6,
+      "mean_gate_seconds_per_round": 10.43899040503893
+    }
+  }
+}
