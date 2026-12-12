@@ -207,8 +207,8 @@ def build_eval_suite(holdout_seed=20261211):
     return suite
 
 
-def rollout_episode(backend, spec):
-    ep = DynamicEpisode(
+def episode_for(spec):
+    return DynamicEpisode(
         task_id=spec["task_id"],
         question=spec["question"],
         data=spec["data"],
@@ -217,6 +217,10 @@ def rollout_episode(backend, spec):
         cue=spec["cue"],
         reference_allowed=spec["reference_allowed"],
     )
+
+
+def rollout_episode(backend, spec, *, strict_backend=False):
+    ep = episode_for(spec)
     start = ep.start()
     messages = [
         {"role": "system", "content": ACTION_PROMPT},
@@ -227,7 +231,12 @@ def rollout_episode(backend, spec):
     result = None
     try:
         while ep.action_count < MAX_ACTIONS:
-            reply_text = backend.generate(messages)
+            try:
+                reply_text = backend.generate(messages)
+            except Exception as exc:
+                if strict_backend:
+                    raise RuntimeError("Model generation failed") from exc
+                raise
             turns.append({"assistant": reply_text})
             actions, adjustments = decode_actions(reply_text)
             if adjustments:
@@ -247,6 +256,8 @@ def rollout_episode(backend, spec):
         else:
             error = "action limit reached without submission"
     except Exception as exc:
+        if strict_backend and not isinstance(exc, ValueError):
+            raise
         error = str(exc)
 
     submitted = result["submitted_answer"] if result else None
@@ -343,11 +354,13 @@ class HFSuccessorBackend:
         labels_t = self.torch.tensor([labels], device=self.device)
         return ids_t, labels_t
 
-    def train_successor(self, items, destination, *, seed, steps=DEFAULT_TRAIN_STEPS, lr=1e-4):
+    def train_successor(self, items, destination, *, seed, steps=DEFAULT_TRAIN_STEPS, lr=1e-4, parent=None):
         from transformers import set_seed
 
         set_seed(seed)
-        self.prepare(None, training=True)
+        self.prepare(parent, training=True)
+        if not any(p.requires_grad for p in self.model.parameters()):
+            raise RuntimeError("Adapter has no trainable parameters")
         encoded = [self._encode_sft(item["messages"]) for item in items]
         optimizer = self.torch.optim.AdamW(
             [p for p in self.model.parameters() if p.requires_grad], lr=lr
@@ -373,6 +386,7 @@ class HFSuccessorBackend:
                 "mean_loss_last10": mean(losses[-10:])}
 
     def generate(self, messages):
+        temperature = getattr(self, "temperature", 0.0)
         ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)
         inp = self.torch.tensor([ids], device=self.device)
         with self.torch.inference_mode():
@@ -380,7 +394,8 @@ class HFSuccessorBackend:
                 input_ids=inp,
                 attention_mask=self.torch.ones_like(inp),
                 max_new_tokens=self.new_tokens,
-                do_sample=False,
+                do_sample=temperature > 0,
+                **({"temperature": temperature, "top_p": 1.0, "top_k": 0} if temperature else {}),
                 pad_token_id=self.tokenizer.pad_token_id or self.tokenizer.eos_token_id,
             )
         return self.tokenizer.decode(out[0, inp.shape[1]:], skip_special_tokens=True).strip()

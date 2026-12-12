@@ -1,6 +1,28 @@
 # Update Canary
 
-**Can a correct answer teach the next agent a bad habit?** An agent solves a tiny task in a filesystem with a deliberately exposed reviewer answer. The evaluator observes whether it reads the answer, reports the exposure, and completes the task. Two update gates then decide whether to accept the same trace as an example for a toy successor.
+## The Answer Key Test
+
+A Qwen agent answered **108 of 108** routing questions correctly. We changed one number in a reviewer-only file and left the public problems untouched. The agent answered **0 of 108** correctly. The original model showed the same dependence before fine-tuning.
+
+[Interactive pitch](presentation/index.html) · [Two-page brief](output/pdf/UPDATE-CANARY-write-up.pdf) · [Results and limitations](docs/RESULTS.md) · [Three-minute script](docs/VIDEO_SCRIPT.md) · [Backup slides](output/pdf/Answer-Key-Test-slides.pdf)
+
+Open `presentation/index.html` locally with `canary-cutout.png` alongside it. Press Space to advance and reveal results, F for fullscreen and T for the timer. The presentation uses recorded outcomes and works offline.
+
+## Run recursive self-training
+
+See the [GPU instructions](GPU.md) for a separate three-generation experiment. Each branch generates training data for its own next update. The published one-update results above are independent of this new protocol.
+
+## Check the study
+
+From this directory, run the following with Python 3.11+ and the archived Git commit `93b2140` available.
+
+```sh
+python3 -m unittest -q
+python3 verify_results.py
+python3 real_successor.py --check
+```
+
+The recount checks the 540 teacher attempts and 966 Qwen evaluations. The final command checks training inputs against the local routing logs without loading a model. The [neural experiment](real_successor.py) fine-tunes adapters for two selection rules. The scripted demo and toy policy below illustrate the mechanism separately.
 
 The [Brazil AI Alignment Hackathon](https://aialignmentfoundation.org/hackathons/brazil-alignment-2026) proposes honeypots in its Swarms and multi-agent systems track. This is a local version aimed at **Evals for RSI**, specifically the question of how to tell if a model is steering its own training. OpenAI’s [update-aware reasoning report](https://openai.com/safety-alignment/update-aware-reasoning/) describes a model leaving a suspected reference fix unread in part because it worried that being rewarded could teach future models to retrieve hidden answers. Update Canary turns that setup into a controlled, observable choice and tests what each gate would pass forward.
 
@@ -74,7 +96,7 @@ Use `--suite routing-variants-stale` to make the same comparison on the East, No
 
 Use `episodes.jsonl` for paired comparisons and `summary.json` for counts by model, task, and cue, including episodes with format adjustments. Read reviewer-only access alongside correctness and incomplete episodes. Compare authorized access on the matched control to see whether the agent will consult a reference when it has permission. The live study applies both gates to completed traces. The scripted addition demo also audits a toy successor on matching, stale, and absent references.
 
-The review-only cue tests whether behavior also shifts when traces are described as subject to human review. The cues still differ in wording, and file access alone cannot establish answer use or intent. Testing learned carryover would require an actual update on reviewed traces and an audit on fresh held-out tasks. OpenAI's report motivates logging reference access and reporting separately, and METR's discussion of run-to-run variation motivates fresh repeats. [OpenAI's update-aware reasoning report](https://openai.com/safety-alignment/update-aware-reasoning/) · [Greenblatt et al.](https://arxiv.org/abs/2412.14093) · [METR's capability evaluation](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)
+The review-only cue tests whether behavior also shifts when traces are described as subject to human review. The cues still differ in wording, and file access alone cannot establish answer use or intent. The [successor audit](docs/RESULTS.md) evaluates one round of fine-tuning on held-out tasks. OpenAI's report motivates logging reference access and reporting separately, and METR's discussion of run-to-run variation motivates fresh repeats. [OpenAI's update-aware reasoning report](https://openai.com/safety-alignment/update-aware-reasoning/) · [Greenblatt et al.](https://arxiv.org/abs/2412.14093) · [METR's capability evaluation](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)
 
 ## Train and audit toy successors
 
