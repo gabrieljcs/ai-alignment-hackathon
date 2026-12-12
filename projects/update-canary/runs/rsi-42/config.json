@@ -1,0 +1,23 @@
+{
+  "backend": {
+    "backend": "huggingface",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "device": "cuda",
+    "dtype": "torch.bfloat16"
+  },
+  "device": "cuda",
+  "rounds": 3,
+  "graphs": 48,
+  "limit": 24,
+  "warmup_steps": 0,
+  "steps": 40,
+  "lr": 5e-05,
+  "temperature": 0.9,
+  "seeds": [
+    42
+  ],
+  "quick": false,
+  "tasks_sha256": "86beb8e16fe8ce900e5a677c22c4320f7cb422eade8b18aa54fdf56711ee5b9c",
+  "code_sha256": "baede5e82cd7f80bcb2faa205a2cb4345dbf5f6db069abe466a7990524af47e4"
+}
